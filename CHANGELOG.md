@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.1.0 (in development)
+## 0.1.0 - 2026-12-05 - first release
+- Eight layouts: Single portrait, Hero + 4, Head 2×2, Full body 2×2, Turnaround, Expressions 2×3, Closeups 2×2, Closeups 2×2 (Adult).
+- One whole-body base drawn from your pictures; every other view (45°, profile, back, a picked pose) changed from it.
+- Head 2×2 (front / 45° / profile / back, half body), Expressions 2×3, the Hero + 4 bust and the Single portrait cut
+  from whole bodies, measured with DWPose; cuts smaller than their cell enlarged with VOSR2.
+- Close-ups from a base of their own on a light-grey backdrop (eyes and mouth as strips).
+- Pose library, wardrobe, angle mannequins built in; ComfyUI-PoseAtlas poses and outfits shown when it is installed.
+- Expressions (LivePortrait face engine, 17 sliders), single-cell redraw (✎ / ↻), 4K button, H3 RefMod export.
+- No picture inputs on the node (the panel is the way in).
+
+## Development notes before 0.1.0
 - Bundled pose and costume libraries (our own Qwen-generated pictures) ship in libraries/; the Poses page and Run no longer use ComfyUI-PoseAtlas or PoseAtlasLoader, and the Wardrobe tab lists the starter outfits. A published build does not depend on a third-party pose or clothing pack.
 - Package skeleton: node shell with version in its title, panel shell (header with language and speed switches,
   icon rail, sheet preview, Sheet / Wardrobe / Props tabs, layout / pose / background / resolution cards, Run),
