@@ -1,0 +1,65 @@
+# Changelog
+
+## 0.1.0 (in development)
+- Bundled pose and costume libraries (our own Qwen-generated pictures) ship in libraries/; the Poses page and Run no longer use ComfyUI-PoseAtlas or PoseAtlasLoader, and the Wardrobe tab lists the starter outfits. A published build does not depend on a third-party pose or clothing pack.
+- Package skeleton: node shell with version in its title, panel shell (header with language and speed switches,
+  icon rail, sheet preview, Sheet / Wardrobe / Props tabs, layout / pose / background / resolution cards, Run),
+  model detection for the three speed tiers, English / Chinese language packs.
+- Hero + 4: the hero is drawn on its own (3:4 bust portrait, half the sheet width), the four small views as a 2x2
+  in a second pass; one picture per pass is saved as grid_N.png. (In one pass Qwen left the hero half empty.)
+- Outfit pictures: worn in every panel, the face picture's clothing replaced; accessories named in the picture's
+  note are written into the prompt.
+  Outfit pictures carry a slot (full outfit / top / bottom / shoes / hat / accessory).
+- One label size for the whole sheet.
+- References: one picture per row with a large "What to take from this picture" box.
+- Wardrobe: "Save to wardrobe" on outfit pictures; Wardrobe tab lists saved items (Use / Delete).
+  Library in input/h3md_csd_wardrobe/.
+- Seed: every Run draws a new seed; "Fixed seed" switch to keep one. Seeds of every cell saved in run.json.
+- Redo: under Result, each cell has Redo (new seed for that cell's HD only, other cells reused; saved as a new run).
+- Fix (found in the 15:39-15:52 tests): the HD redraw no longer gets the outfit picture; with it the model copied
+  the outfit photo's front-facing angle and turned the back view into a front view (Redo could not fix it).
+- Hero + 4: the four small views are now front / 45° right / profile left / back (the half-body cell came out as a
+  second full-body front in every test). The second pass uses the hero picture in place of the face picture, so
+  the face picture's own clothes cannot come back (2-step front view in the white top). Runs record their views;
+  Redo refuses runs made with the older Hero + 4.
+- Full-body panels keep a strip of backdrop below the feet (the crop trimmed the shoes off); the 45° view states
+  which way the nose and toes point and which shoulder is hidden (it came out nearly frontal).
+- A-pose: the arms are stated as spread away from the body with backdrop showing between arm and torso (2-step kept them at the sides).
+- Sheet labels are short corner tags (Front, 45° right, Profile, Back, Portrait) in the top-left of each cell; the
+  bottom band covered the shoes. The HD redraw keeps the figure's size and position (it enlarged it slightly).
+- Expressions (step 5): the H3MD Expression face engine is bundled (csd/expr/, the user's own AGPL code + MIT
+  LivePortrait / YuNet); drag an expression from the strip under the preview onto a face cell (or select the cell
+  and click); strength, four fine-tune sliders and an extra-words box; the recipe's muscle line and the words go
+  into that cell's HD prompt; "Save as new" keeps it (models/h3md_expressions/csd_styles/). Built-in styles and
+  the user's photo / clip recipes are offered.
+- Props tab (library like the wardrobe; input/h3md_csd_props/); prop pictures' notes say how the prop is used.
+- Colour section (temperature, brightness, contrast, saturation, gamma; own code following the LayerStyle colour
+  nodes); cells are saved ungraded so "Rebuild sheet · no GPU" can grade, rename and relabel a result again.
+- 4K: every HD cell upscaled with the installed TE-Speed VOSR2 or SeedVR2 nodes (not bundled; greyed when missing).
+- Export: "Also save as H3 RefMod" (MiniMaxH3RefModExtract, Full Reference, identity, 1024, separate stills,
+  H3 video VAE) to models/refmods/character/<name>.
+- Settings page (models in use, text encoder choice, optional parts) and Help page.
+- All panel text localised (layouts, poses, backgrounds, views, speed tiers).
+- With a face picture and an outfit picture, a dressed portrait is drawn first and used as the face reference for
+  the grid (the first cell kept the face picture's clothes); "every garment from the neckline down is the outfit".
+- Expressions 2x3: one headshot drawn once and shared by the six cells (a 2x3 grid came out misaligned).
+- Closeups: each cell drawn on its own picture with close-up wording (still not working: open issue).
+- Labels sized from the sheet's long edge. HD output turned into 3 channels (RefMod / upscalers).
+- Profile views take expressions too (user report); where the face engine finds no face in a profile, the words in the HD prompt still apply.
+- Expressions adjusted live (user request 18:00): the Layout view shows the last result's cells when it has the
+  same layout; the cell editor shows a live preview (face engine only, no Qwen run; on the result cell's crop, or on
+  the face picture before the first run) that follows the sliders while dragging; "Apply to this cell · about 5 s"
+  redraws just that cell with the panel's expression (Redo now takes the panel's setting for that cell).
+- Grid check: every multi-panel stage-A picture is checked for panels in the wrong place (brightness spread along
+  each expected divider; good grids 0.7-2.3, misaligned ones about 25 in the tests) and drawn again with another
+  seed when needed (up to twice; the redraws run only when the check asks for them).
+- The fixed LoRAs (detailer 0.7 + low-resolution slider -2) apply only to the 2-step tier, as in the user's own
+  workflows; with them the 8-step result was greyish and the 25-step one washed out.
+- Settings: an editable LoRA list (file, strength, on/off, which speeds; add / remove; Defaults). It starts with
+  the detailer + low-resolution slider ticked for 2 steps only.
+- RunningHub: the LoRA list works there (method of H3MD Director 0.6.91): with no LoRA list from the server, a LoRA
+  name and "Add LoRA" open RunningHub's own LoRA library (elsewhere the name is typed), and the server takes the
+  names as given; the 2-step speed LoRA can be picked the same way (its name may differ there).
+- Skeleton guide (Pose section, on by default): every stage-A picture gets a pose skeleton map laid out like its
+  panels (OpenPose layout, drawn by this package from 3D poses turned per view: front, 45 degrees, profile, back;
+  hidden face points left out) as its last reference; Qwen Image Edit reads keypoint maps natively.

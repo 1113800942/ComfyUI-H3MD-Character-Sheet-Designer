@@ -1,0 +1,1169 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-03",
+  "source": "H3MD bundled library (original Qwen-generated references)",
+  "thumbSize": [
+    300,
+    400
+  ],
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "categories": [
+    {
+      "key": "spring_men",
+      "season": "spring",
+      "gender": "men",
+      "names": {
+        "zh": "春 · 男",
+        "en": "Spring · Men"
+      },
+      "status": "ready",
+      "imageCount": 5,
+      "images": [
+        {
+          "id": "spring_men_preview",
+          "role": "preview",
+          "thumb": "thumbs/spring_men_preview.jpg",
+          "full": "spring/spring_men_preview.png",
+          "names": {
+            "en": "Spring · Men (preview)",
+            "zh": "春 · 男（预览）"
+          },
+          "note": "beige trench coat worn open, white shirt, khaki trousers, brown leather loafers"
+        },
+        {
+          "id": "spring_men_01",
+          "role": "variant",
+          "thumb": "thumbs/spring_men_01.jpg",
+          "full": "spring/spring_men_01.png",
+          "names": {
+            "en": "Spring · Men 01",
+            "zh": "春 · 男 01"
+          },
+          "note": "navy long coat worn open, light blue shirt, grey trousers, black leather shoes"
+        },
+        {
+          "id": "spring_men_02",
+          "role": "variant",
+          "thumb": "thumbs/spring_men_02.jpg",
+          "full": "spring/spring_men_02.png",
+          "names": {
+            "en": "Spring · Men 02",
+            "zh": "春 · 男 02"
+          },
+          "note": "olive green field jacket, cream shirt, khaki chinos, tan suede boots"
+        },
+        {
+          "id": "spring_men_03",
+          "role": "variant",
+          "thumb": "thumbs/spring_men_03.jpg",
+          "full": "spring/spring_men_03.png",
+          "names": {
+            "en": "Spring · Men 03",
+            "zh": "春 · 男 03"
+          },
+          "note": "grey double-breasted wool blazer, pink shirt, dark navy jeans, brown leather shoes"
+        },
+        {
+          "id": "spring_men_04",
+          "role": "variant",
+          "thumb": "thumbs/spring_men_04.jpg",
+          "full": "spring/spring_men_04.png",
+          "names": {
+            "en": "Spring · Men 04",
+            "zh": "春 · 男 04"
+          },
+          "note": "sage green chore jacket, white T-shirt, off-white trousers, white sneakers"
+        }
+      ]
+    },
+    {
+      "key": "summer_men",
+      "season": "summer",
+      "gender": "men",
+      "names": {
+        "zh": "夏 · 男",
+        "en": "Summer · Men"
+      },
+      "status": "ready",
+      "imageCount": 5,
+      "images": [
+        {
+          "id": "summer_men_preview",
+          "role": "preview",
+          "thumb": "thumbs/summer_men_preview.jpg",
+          "full": "summer/summer_men_preview.png",
+          "names": {
+            "en": "Summer · Men (preview)",
+            "zh": "夏 · 男（预览）"
+          },
+          "note": "light blue short-sleeved linen shirt, beige shorts, white sneakers"
+        },
+        {
+          "id": "summer_men_01",
+          "role": "variant",
+          "thumb": "thumbs/summer_men_01.jpg",
+          "full": "summer/summer_men_01.png",
+          "names": {
+            "en": "Summer · Men 01",
+            "zh": "夏 · 男 01"
+          },
+          "note": "white short-sleeved camp shirt, olive shorts, brown leather sandals"
+        },
+        {
+          "id": "summer_men_02",
+          "role": "variant",
+          "thumb": "thumbs/summer_men_02.jpg",
+          "full": "summer/summer_men_02.png",
+          "names": {
+            "en": "Summer · Men 02",
+            "zh": "夏 · 男 02"
+          },
+          "note": "terracotta orange short-sleeved shirt, navy shorts, white sneakers"
+        },
+        {
+          "id": "summer_men_03",
+          "role": "variant",
+          "thumb": "thumbs/summer_men_03.jpg",
+          "full": "summer/summer_men_03.png",
+          "names": {
+            "en": "Summer · Men 03",
+            "zh": "夏 · 男 03"
+          },
+          "note": "yellow short-sleeved shirt, charcoal grey shorts, dark brown loafers"
+        },
+        {
+          "id": "summer_men_04",
+          "role": "variant",
+          "thumb": "thumbs/summer_men_04.jpg",
+          "full": "summer/summer_men_04.png",
+          "names": {
+            "en": "Summer · Men 04",
+            "zh": "夏 · 男 04"
+          },
+          "note": "mint green polo shirt, khaki shorts, cream sneakers"
+        }
+      ]
+    },
+    {
+      "key": "autumn_men",
+      "season": "autumn",
+      "gender": "men",
+      "names": {
+        "zh": "秋 · 男",
+        "en": "Autumn · Men"
+      },
+      "status": "ready",
+      "imageCount": 5,
+      "images": [
+        {
+          "id": "autumn_men_preview",
+          "role": "preview",
+          "thumb": "thumbs/autumn_men_preview.jpg",
+          "full": "autumn/autumn_men_preview.png",
+          "names": {
+            "en": "Autumn · Men (preview)",
+            "zh": "秋 · 男（预览）"
+          },
+          "note": "rust brown jacket, olive T-shirt, dark brown trousers, brown leather shoes"
+        },
+        {
+          "id": "autumn_men_01",
+          "role": "variant",
+          "thumb": "thumbs/autumn_men_01.jpg",
+          "full": "autumn/autumn_men_01.png",
+          "names": {
+            "en": "Autumn · Men 01",
+            "zh": "秋 · 男 01"
+          },
+          "note": "burgundy crew-neck sweater, charcoal trousers, black leather shoes"
+        },
+        {
+          "id": "autumn_men_02",
+          "role": "variant",
+          "thumb": "thumbs/autumn_men_02.jpg",
+          "full": "autumn/autumn_men_02.png",
+          "names": {
+            "en": "Autumn · Men 02",
+            "zh": "秋 · 男 02"
+          },
+          "note": "mustard yellow overshirt jacket, navy top, olive chinos, tan boots"
+        },
+        {
+          "id": "autumn_men_03",
+          "role": "variant",
+          "thumb": "thumbs/autumn_men_03.jpg",
+          "full": "autumn/autumn_men_03.png",
+          "names": {
+            "en": "Autumn · Men 03",
+            "zh": "秋 · 男 03"
+          },
+          "note": "grey button cardigan, dark navy jeans, brown leather shoes"
+        },
+        {
+          "id": "autumn_men_04",
+          "role": "variant",
+          "thumb": "thumbs/autumn_men_04.jpg",
+          "full": "autumn/autumn_men_04.png",
+          "names": {
+            "en": "Autumn · Men 04",
+            "zh": "秋 · 男 04"
+          },
+          "note": "teal crew-neck sweater, taupe trousers, dark brown leather shoes"
+        }
+      ]
+    },
+    {
+      "key": "winter_men",
+      "season": "winter",
+      "gender": "men",
+      "names": {
+        "zh": "冬 · 男",
+        "en": "Winter · Men"
+      },
+      "status": "ready",
+      "imageCount": 5,
+      "images": [
+        {
+          "id": "winter_men_preview",
+          "role": "preview",
+          "thumb": "thumbs/winter_men_preview.jpg",
+          "full": "winter/winter_men_preview.png",
+          "names": {
+            "en": "Winter · Men (preview)",
+            "zh": "冬 · 男（预览）"
+          },
+          "note": "charcoal long wool overcoat, dark scarf, black top, black trousers, black boots"
+        },
+        {
+          "id": "winter_men_01",
+          "role": "variant",
+          "thumb": "thumbs/winter_men_01.jpg",
+          "full": "winter/winter_men_01.png",
+          "names": {
+            "en": "Winter · Men 01",
+            "zh": "冬 · 男 01"
+          },
+          "note": "camel wool overcoat, navy turtleneck, brown trousers, brown suede boots"
+        },
+        {
+          "id": "winter_men_02",
+          "role": "variant",
+          "thumb": "thumbs/winter_men_02.jpg",
+          "full": "winter/winter_men_02.png",
+          "names": {
+            "en": "Winter · Men 02",
+            "zh": "冬 · 男 02"
+          },
+          "note": "olive green hooded parka, rust orange sweater, grey jeans, black lace-up boots"
+        },
+        {
+          "id": "winter_men_03",
+          "role": "variant",
+          "thumb": "thumbs/winter_men_03.jpg",
+          "full": "winter/winter_men_03.png",
+          "names": {
+            "en": "Winter · Men 03",
+            "zh": "冬 · 男 03"
+          },
+          "note": "navy pea coat, burgundy scarf, grey trousers, black shoes"
+        },
+        {
+          "id": "winter_men_04",
+          "role": "variant",
+          "thumb": "thumbs/winter_men_04.jpg",
+          "full": "winter/winter_men_04.png",
+          "names": {
+            "en": "Winter · Men 04",
+            "zh": "冬 · 男 04"
+          },
+          "note": "brown wool coat, cream scarf, taupe trousers, brown boots"
+        }
+      ]
+    },
+    {
+      "key": "swimwear_men",
+      "season": "swimwear",
+      "gender": "men",
+      "names": {
+        "zh": "泳装 · 男",
+        "en": "Swimwear · Men"
+      },
+      "status": "ready",
+      "imageCount": 5,
+      "images": [
+        {
+          "id": "swimwear_men_preview",
+          "role": "preview",
+          "thumb": "thumbs/swimwear_men_preview.jpg",
+          "full": "swimwear/swimwear_men_preview.png",
+          "names": {
+            "en": "Swimwear · Men (preview)",
+            "zh": "泳装 · 男（预览）"
+          },
+          "note": "navy swim shorts, black slide sandals, bare chest"
+        },
+        {
+          "id": "swimwear_men_01",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_men_01.jpg",
+          "full": "swimwear/swimwear_men_01.png",
+          "names": {
+            "en": "Swimwear · Men 01",
+            "zh": "泳装 · 男 01"
+          },
+          "note": "teal swim shorts, black slide sandals, bare chest"
+        },
+        {
+          "id": "swimwear_men_02",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_men_02.jpg",
+          "full": "swimwear/swimwear_men_02.png",
+          "names": {
+            "en": "Swimwear · Men 02",
+            "zh": "泳装 · 男 02"
+          },
+          "note": "burgundy swim shorts, tan slide sandals, bare chest"
+        },
+        {
+          "id": "swimwear_men_03",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_men_03.jpg",
+          "full": "swimwear/swimwear_men_03.png",
+          "names": {
+            "en": "Swimwear · Men 03",
+            "zh": "泳装 · 男 03"
+          },
+          "note": "beige swim shorts, brown slide sandals, bare chest"
+        },
+        {
+          "id": "swimwear_men_04",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_men_04.jpg",
+          "full": "swimwear/swimwear_men_04.png",
+          "names": {
+            "en": "Swimwear · Men 04",
+            "zh": "泳装 · 男 04"
+          },
+          "note": "olive green swim shorts, black slide sandals, bare chest"
+        }
+      ]
+    },
+    {
+      "key": "underwear_men",
+      "season": "underwear",
+      "gender": "men",
+      "names": {
+        "zh": "内衣 · 男",
+        "en": "Underwear · Men"
+      },
+      "status": "ready",
+      "imageCount": 5,
+      "images": [
+        {
+          "id": "underwear_men_preview",
+          "role": "preview",
+          "thumb": "thumbs/underwear_men_preview.jpg",
+          "full": "underwear/underwear_men_preview.png",
+          "names": {
+            "en": "Underwear · Men (preview)",
+            "zh": "内衣 · 男（预览）"
+          },
+          "note": "heather grey tank top, grey boxer briefs, barefoot"
+        },
+        {
+          "id": "underwear_men_01",
+          "role": "variant",
+          "thumb": "thumbs/underwear_men_01.jpg",
+          "full": "underwear/underwear_men_01.png",
+          "names": {
+            "en": "Underwear · Men 01",
+            "zh": "内衣 · 男 01"
+          },
+          "note": "white tank top, navy boxer briefs, barefoot"
+        },
+        {
+          "id": "underwear_men_02",
+          "role": "variant",
+          "thumb": "thumbs/underwear_men_02.jpg",
+          "full": "underwear/underwear_men_02.png",
+          "names": {
+            "en": "Underwear · Men 02",
+            "zh": "内衣 · 男 02"
+          },
+          "note": "black tank top, black boxer briefs, barefoot"
+        },
+        {
+          "id": "underwear_men_03",
+          "role": "variant",
+          "thumb": "thumbs/underwear_men_03.jpg",
+          "full": "underwear/underwear_men_03.png",
+          "names": {
+            "en": "Underwear · Men 03",
+            "zh": "内衣 · 男 03"
+          },
+          "note": "navy tank top, white boxer briefs, barefoot"
+        },
+        {
+          "id": "underwear_men_04",
+          "role": "variant",
+          "thumb": "thumbs/underwear_men_04.jpg",
+          "full": "underwear/underwear_men_04.png",
+          "names": {
+            "en": "Underwear · Men 04",
+            "zh": "内衣 · 男 04"
+          },
+          "note": "burgundy tank top, charcoal boxer briefs, barefoot"
+        }
+      ]
+    },
+    {
+      "key": "spring_women",
+      "season": "spring",
+      "gender": "women",
+      "names": {
+        "zh": "春 · 女",
+        "en": "Spring · Women"
+      },
+      "status": "ready",
+      "imageCount": 10,
+      "images": [
+        {
+          "id": "spring_women_preview",
+          "role": "preview",
+          "thumb": "thumbs/spring_women_preview.jpg",
+          "full": "spring/spring_women_preview.png",
+          "names": {
+            "en": "Spring · Women (preview)",
+            "zh": "春 · 女（预览）"
+          },
+          "note": "camel trench coat worn open over a black mini dress, sheer black tights, black stiletto pumps",
+          "zh_pieces": "外套,连衣裙,丝袜,鞋子"
+        },
+        {
+          "id": "spring_women_01",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_01.jpg",
+          "full": "spring/spring_women_01.png",
+          "names": {
+            "en": "Spring · Women 01",
+            "zh": "春 · 女 01"
+          },
+          "note": "red trench coat worn open over a black mini dress, sheer black tights, black stiletto pumps"
+        },
+        {
+          "id": "spring_women_02",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_02.jpg",
+          "full": "spring/spring_women_02.png",
+          "names": {
+            "en": "Spring · Women 02",
+            "zh": "春 · 女 02"
+          },
+          "note": "ivory coat worn open over a champagne satin slip mini dress, bare legs, nude stiletto pumps"
+        },
+        {
+          "id": "spring_women_03",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_03.jpg",
+          "full": "spring/spring_women_03.png",
+          "names": {
+            "en": "Spring · Women 03",
+            "zh": "春 · 女 03"
+          },
+          "note": "black leather trench coat worn open over a red mini dress, sheer black tights, black stiletto pumps"
+        },
+        {
+          "id": "spring_women_04",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_04.jpg",
+          "full": "spring/spring_women_04.png",
+          "names": {
+            "en": "Spring · Women 04",
+            "zh": "春 · 女 04"
+          },
+          "note": "olive green trench coat worn open over a cream mini dress, sheer black tights, black stiletto pumps"
+        },
+        {
+          "id": "spring_women_05",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_05.jpg",
+          "full": "spring/spring_women_05.png",
+          "names": {
+            "en": "Spring · Women 05",
+            "zh": "春 · 女 05"
+          },
+          "note": "pale pink coat worn open over a black lace-trimmed slip mini dress, sheer black tights, black stiletto pumps"
+        },
+        {
+          "id": "spring_women_06",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_06.jpg",
+          "full": "spring/spring_women_06.png",
+          "names": {
+            "en": "Spring · Women 06",
+            "zh": "春 · 女 06"
+          },
+          "note": "navy trench coat worn open over a white mini dress, sheer black tights, black stiletto pumps"
+        },
+        {
+          "id": "spring_women_07",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_07.jpg",
+          "full": "spring/spring_women_07.png",
+          "names": {
+            "en": "Spring · Women 07",
+            "zh": "春 · 女 07"
+          },
+          "note": "emerald green coat worn open over a black mini dress, sheer black tights, black stiletto pumps"
+        },
+        {
+          "id": "spring_women_08",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_08.jpg",
+          "full": "spring/spring_women_08.png",
+          "names": {
+            "en": "Spring · Women 08",
+            "zh": "春 · 女 08"
+          },
+          "note": "brown trench coat worn open over a caramel mini dress, bare legs, brown stiletto pumps"
+        },
+        {
+          "id": "spring_women_09",
+          "role": "variant",
+          "thumb": "thumbs/spring_women_09.jpg",
+          "full": "spring/spring_women_09.png",
+          "names": {
+            "en": "Spring · Women 09",
+            "zh": "春 · 女 09"
+          },
+          "note": "white coat worn open over a red mini dress, sheer black tights, red stiletto pumps"
+        }
+      ]
+    },
+    {
+      "key": "summer_women",
+      "season": "summer",
+      "gender": "women",
+      "names": {
+        "zh": "夏 · 女",
+        "en": "Summer · Women"
+      },
+      "status": "ready",
+      "imageCount": 10,
+      "images": [
+        {
+          "id": "summer_women_preview",
+          "role": "preview",
+          "thumb": "thumbs/summer_women_preview.jpg",
+          "full": "summer/summer_women_preview.png",
+          "names": {
+            "en": "Summer · Women (preview)",
+            "zh": "夏 · 女（预览）"
+          },
+          "note": "white spaghetti-strap bodycon mini dress, bare legs, black strappy heeled sandals"
+        },
+        {
+          "id": "summer_women_01",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_01.jpg",
+          "full": "summer/summer_women_01.png",
+          "names": {
+            "en": "Summer · Women 01",
+            "zh": "夏 · 女 01"
+          },
+          "note": "red spaghetti-strap bodycon mini dress, bare legs, black strappy heeled sandals"
+        },
+        {
+          "id": "summer_women_02",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_02.jpg",
+          "full": "summer/summer_women_02.png",
+          "names": {
+            "en": "Summer · Women 02",
+            "zh": "夏 · 女 02"
+          },
+          "note": "black spaghetti-strap bodycon mini dress, bare legs, red strappy heeled sandals"
+        },
+        {
+          "id": "summer_women_03",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_03.jpg",
+          "full": "summer/summer_women_03.png",
+          "names": {
+            "en": "Summer · Women 03",
+            "zh": "夏 · 女 03"
+          },
+          "note": "emerald green satin spaghetti-strap bodycon mini dress, bare legs, black strappy heeled sandals"
+        },
+        {
+          "id": "summer_women_04",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_04.jpg",
+          "full": "summer/summer_women_04.png",
+          "names": {
+            "en": "Summer · Women 04",
+            "zh": "夏 · 女 04"
+          },
+          "note": "royal blue spaghetti-strap bodycon mini dress, bare legs, nude heeled sandals"
+        },
+        {
+          "id": "summer_women_05",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_05.jpg",
+          "full": "summer/summer_women_05.png",
+          "names": {
+            "en": "Summer · Women 05",
+            "zh": "夏 · 女 05"
+          },
+          "note": "champagne satin spaghetti-strap bodycon mini dress, bare legs, gold heeled sandals"
+        },
+        {
+          "id": "summer_women_06",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_06.jpg",
+          "full": "summer/summer_women_06.png",
+          "names": {
+            "en": "Summer · Women 06",
+            "zh": "夏 · 女 06"
+          },
+          "note": "hot pink spaghetti-strap bodycon mini dress, bare legs, black strappy heeled sandals"
+        },
+        {
+          "id": "summer_women_07",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_07.jpg",
+          "full": "summer/summer_women_07.png",
+          "names": {
+            "en": "Summer · Women 07",
+            "zh": "夏 · 女 07"
+          },
+          "note": "yellow spaghetti-strap bodycon mini dress, bare legs, nude heeled sandals"
+        },
+        {
+          "id": "summer_women_08",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_08.jpg",
+          "full": "summer/summer_women_08.png",
+          "names": {
+            "en": "Summer · Women 08",
+            "zh": "夏 · 女 08"
+          },
+          "note": "purple spaghetti-strap bodycon mini dress, bare legs, black strappy heeled sandals"
+        },
+        {
+          "id": "summer_women_09",
+          "role": "variant",
+          "thumb": "thumbs/summer_women_09.jpg",
+          "full": "summer/summer_women_09.png",
+          "names": {
+            "en": "Summer · Women 09",
+            "zh": "夏 · 女 09"
+          },
+          "note": "olive green satin spaghetti-strap bodycon mini dress, bare legs, gold heeled sandals"
+        }
+      ]
+    },
+    {
+      "key": "autumn_women",
+      "season": "autumn",
+      "gender": "women",
+      "names": {
+        "zh": "秋 · 女",
+        "en": "Autumn · Women"
+      },
+      "status": "ready",
+      "imageCount": 10,
+      "images": [
+        {
+          "id": "autumn_women_preview",
+          "role": "preview",
+          "thumb": "thumbs/autumn_women_preview.jpg",
+          "full": "autumn/autumn_women_preview.png",
+          "names": {
+            "en": "Autumn · Women (preview)",
+            "zh": "秋 · 女（预览）"
+          },
+          "note": "rust brown knit sweater, black leather mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_01",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_01.jpg",
+          "full": "autumn/autumn_women_01.png",
+          "names": {
+            "en": "Autumn · Women 01",
+            "zh": "秋 · 女 01"
+          },
+          "note": "cream cable-knit sweater, brown leather mini skirt, sheer nude tights, brown heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_02",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_02.jpg",
+          "full": "autumn/autumn_women_02.png",
+          "names": {
+            "en": "Autumn · Women 02",
+            "zh": "秋 · 女 02"
+          },
+          "note": "black turtleneck, burgundy leather mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_03",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_03.jpg",
+          "full": "autumn/autumn_women_03.png",
+          "names": {
+            "en": "Autumn · Women 03",
+            "zh": "秋 · 女 03"
+          },
+          "note": "dark green long-sleeved top, tan suede mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_04",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_04.jpg",
+          "full": "autumn/autumn_women_04.png",
+          "names": {
+            "en": "Autumn · Women 04",
+            "zh": "秋 · 女 04"
+          },
+          "note": "burgundy sweater, black mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_05",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_05.jpg",
+          "full": "autumn/autumn_women_05.png",
+          "names": {
+            "en": "Autumn · Women 05",
+            "zh": "秋 · 女 05"
+          },
+          "note": "mustard yellow sweater, dark denim mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_06",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_06.jpg",
+          "full": "autumn/autumn_women_06.png",
+          "names": {
+            "en": "Autumn · Women 06",
+            "zh": "秋 · 女 06"
+          },
+          "note": "grey sweater, rust orange leather mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_07",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_07.jpg",
+          "full": "autumn/autumn_women_07.png",
+          "names": {
+            "en": "Autumn · Women 07",
+            "zh": "秋 · 女 07"
+          },
+          "note": "navy sweater, red plaid mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_08",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_08.jpg",
+          "full": "autumn/autumn_women_08.png",
+          "names": {
+            "en": "Autumn · Women 08",
+            "zh": "秋 · 女 08"
+          },
+          "note": "white button blouse, olive green leather mini skirt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "autumn_women_09",
+          "role": "variant",
+          "thumb": "thumbs/autumn_women_09.jpg",
+          "full": "autumn/autumn_women_09.png",
+          "names": {
+            "en": "Autumn · Women 09",
+            "zh": "秋 · 女 09"
+          },
+          "note": "camel long-sleeved top, black leather mini skirt, sheer nude tights, brown heeled ankle boots"
+        }
+      ]
+    },
+    {
+      "key": "winter_women",
+      "season": "winter",
+      "gender": "women",
+      "names": {
+        "zh": "冬 · 女",
+        "en": "Winter · Women"
+      },
+      "status": "ready",
+      "imageCount": 10,
+      "images": [
+        {
+          "id": "winter_women_preview",
+          "role": "preview",
+          "thumb": "thumbs/winter_women_preview.jpg",
+          "full": "winter/winter_women_preview.png",
+          "names": {
+            "en": "Winter · Women (preview)",
+            "zh": "冬 · 女（预览）"
+          },
+          "note": "black wool coat worn open over a cream knit mini dress with a thin black belt, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_01",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_01.jpg",
+          "full": "winter/winter_women_01.png",
+          "names": {
+            "en": "Winter · Women 01",
+            "zh": "冬 · 女 01"
+          },
+          "note": "camel wool coat worn open over a black turtleneck mini dress, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_02",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_02.jpg",
+          "full": "winter/winter_women_02.png",
+          "names": {
+            "en": "Winter · Women 02",
+            "zh": "冬 · 女 02"
+          },
+          "note": "burgundy wool coat worn open over a black mini dress, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_03",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_03.jpg",
+          "full": "winter/winter_women_03.png",
+          "names": {
+            "en": "Winter · Women 03",
+            "zh": "冬 · 女 03"
+          },
+          "note": "cream long wool coat worn open over a red mini dress, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_04",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_04.jpg",
+          "full": "winter/winter_women_04.png",
+          "names": {
+            "en": "Winter · Women 04",
+            "zh": "冬 · 女 04"
+          },
+          "note": "dark green wool coat worn open over a camel knit mini dress, sheer black tights, brown heeled ankle boots"
+        },
+        {
+          "id": "winter_women_05",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_05.jpg",
+          "full": "winter/winter_women_05.png",
+          "names": {
+            "en": "Winter · Women 05",
+            "zh": "冬 · 女 05"
+          },
+          "note": "navy wool coat worn open over a cream knit mini dress, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_06",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_06.jpg",
+          "full": "winter/winter_women_06.png",
+          "names": {
+            "en": "Winter · Women 06",
+            "zh": "冬 · 女 06"
+          },
+          "note": "brown wool coat worn open over a black mini dress, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_07",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_07.jpg",
+          "full": "winter/winter_women_07.png",
+          "names": {
+            "en": "Winter · Women 07",
+            "zh": "冬 · 女 07"
+          },
+          "note": "grey wool coat worn open over a burgundy wrap mini dress, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_08",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_08.jpg",
+          "full": "winter/winter_women_08.png",
+          "names": {
+            "en": "Winter · Women 08",
+            "zh": "冬 · 女 08"
+          },
+          "note": "white wool coat worn open over a green mini dress, sheer black tights, black heeled ankle boots"
+        },
+        {
+          "id": "winter_women_09",
+          "role": "variant",
+          "thumb": "thumbs/winter_women_09.jpg",
+          "full": "winter/winter_women_09.png",
+          "names": {
+            "en": "Winter · Women 09",
+            "zh": "冬 · 女 09"
+          },
+          "note": "red wool coat worn open over a black mini dress, sheer black tights, black heeled ankle boots"
+        }
+      ]
+    },
+    {
+      "key": "swimwear_women",
+      "season": "swimwear",
+      "gender": "women",
+      "names": {
+        "zh": "泳装 · 女",
+        "en": "Swimwear · Women"
+      },
+      "status": "ready",
+      "imageCount": 10,
+      "images": [
+        {
+          "id": "swimwear_women_preview",
+          "role": "preview",
+          "thumb": "thumbs/swimwear_women_preview.jpg",
+          "full": "swimwear/swimwear_women_preview.png",
+          "names": {
+            "en": "Swimwear · Women (preview)",
+            "zh": "泳装 · 女（预览）"
+          },
+          "note": "black bikini top and matching bikini bottom, bare legs, black slide sandals"
+        },
+        {
+          "id": "swimwear_women_01",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_01.jpg",
+          "full": "swimwear/swimwear_women_01.png",
+          "names": {
+            "en": "Swimwear · Women 01",
+            "zh": "泳装 · 女 01"
+          },
+          "note": "white bikini top and matching bikini bottom, bare legs, tan slide sandals"
+        },
+        {
+          "id": "swimwear_women_02",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_02.jpg",
+          "full": "swimwear/swimwear_women_02.png",
+          "names": {
+            "en": "Swimwear · Women 02",
+            "zh": "泳装 · 女 02"
+          },
+          "note": "red bikini top and matching bikini bottom, bare legs, black slide sandals"
+        },
+        {
+          "id": "swimwear_women_03",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_03.jpg",
+          "full": "swimwear/swimwear_women_03.png",
+          "names": {
+            "en": "Swimwear · Women 03",
+            "zh": "泳装 · 女 03"
+          },
+          "note": "teal bikini top and matching bikini bottom, bare legs, black slide sandals"
+        },
+        {
+          "id": "swimwear_women_04",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_04.jpg",
+          "full": "swimwear/swimwear_women_04.png",
+          "names": {
+            "en": "Swimwear · Women 04",
+            "zh": "泳装 · 女 04"
+          },
+          "note": "metallic gold bikini top and matching bikini bottom, bare legs, tan slide sandals"
+        },
+        {
+          "id": "swimwear_women_05",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_05.jpg",
+          "full": "swimwear/swimwear_women_05.png",
+          "names": {
+            "en": "Swimwear · Women 05",
+            "zh": "泳装 · 女 05"
+          },
+          "note": "navy bikini top and matching bikini bottom, bare legs, black slide sandals"
+        },
+        {
+          "id": "swimwear_women_06",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_06.jpg",
+          "full": "swimwear/swimwear_women_06.png",
+          "names": {
+            "en": "Swimwear · Women 06",
+            "zh": "泳装 · 女 06"
+          },
+          "note": "coral bikini top and matching bikini bottom, bare legs, tan slide sandals"
+        },
+        {
+          "id": "swimwear_women_07",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_07.jpg",
+          "full": "swimwear/swimwear_women_07.png",
+          "names": {
+            "en": "Swimwear · Women 07",
+            "zh": "泳装 · 女 07"
+          },
+          "note": "leopard-print bikini top and matching bikini bottom, bare legs, black slide sandals"
+        },
+        {
+          "id": "swimwear_women_08",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_08.jpg",
+          "full": "swimwear/swimwear_women_08.png",
+          "names": {
+            "en": "Swimwear · Women 08",
+            "zh": "泳装 · 女 08"
+          },
+          "note": "olive green bikini top and matching bikini bottom, bare legs, tan slide sandals"
+        },
+        {
+          "id": "swimwear_women_09",
+          "role": "variant",
+          "thumb": "thumbs/swimwear_women_09.jpg",
+          "full": "swimwear/swimwear_women_09.png",
+          "names": {
+            "en": "Swimwear · Women 09",
+            "zh": "泳装 · 女 09"
+          },
+          "note": "burgundy bikini top and matching bikini bottom, bare legs, black slide sandals"
+        }
+      ]
+    },
+    {
+      "key": "underwear_women",
+      "season": "underwear",
+      "gender": "women",
+      "names": {
+        "zh": "内衣 · 女",
+        "en": "Underwear · Women"
+      },
+      "status": "ready",
+      "imageCount": 10,
+      "images": [
+        {
+          "id": "underwear_women_preview",
+          "role": "preview",
+          "thumb": "thumbs/underwear_women_preview.jpg",
+          "full": "underwear/underwear_women_preview.png",
+          "names": {
+            "en": "Underwear · Women (preview)",
+            "zh": "内衣 · 女（预览）"
+          },
+          "note": "black lace bra, matching lace briefs and garter belt, sheer black thigh-high stockings, black stiletto pumps"
+        },
+        {
+          "id": "underwear_women_01",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_01.jpg",
+          "full": "underwear/underwear_women_01.png",
+          "names": {
+            "en": "Underwear · Women 01",
+            "zh": "内衣 · 女 01"
+          },
+          "note": "ivory lace bra, matching lace briefs and garter belt, sheer nude thigh-high stockings, nude stiletto pumps"
+        },
+        {
+          "id": "underwear_women_02",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_02.jpg",
+          "full": "underwear/underwear_women_02.png",
+          "names": {
+            "en": "Underwear · Women 02",
+            "zh": "内衣 · 女 02"
+          },
+          "note": "burgundy lace bra, matching lace briefs and garter belt, sheer black thigh-high stockings, black stiletto pumps"
+        },
+        {
+          "id": "underwear_women_03",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_03.jpg",
+          "full": "underwear/underwear_women_03.png",
+          "names": {
+            "en": "Underwear · Women 03",
+            "zh": "内衣 · 女 03"
+          },
+          "note": "blush pink lace bra, matching lace briefs and garter belt, sheer nude thigh-high stockings, nude stiletto pumps"
+        },
+        {
+          "id": "underwear_women_04",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_04.jpg",
+          "full": "underwear/underwear_women_04.png",
+          "names": {
+            "en": "Underwear · Women 04",
+            "zh": "内衣 · 女 04"
+          },
+          "note": "navy lace bra, matching lace briefs and garter belt, sheer black thigh-high stockings, black stiletto pumps"
+        },
+        {
+          "id": "underwear_women_05",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_05.jpg",
+          "full": "underwear/underwear_women_05.png",
+          "names": {
+            "en": "Underwear · Women 05",
+            "zh": "内衣 · 女 05"
+          },
+          "note": "emerald green lace bra, matching lace briefs and garter belt, sheer black thigh-high stockings, black stiletto pumps"
+        },
+        {
+          "id": "underwear_women_06",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_06.jpg",
+          "full": "underwear/underwear_women_06.png",
+          "names": {
+            "en": "Underwear · Women 06",
+            "zh": "内衣 · 女 06"
+          },
+          "note": "beige lace bra, matching lace briefs and garter belt, sheer nude thigh-high stockings, nude stiletto pumps"
+        },
+        {
+          "id": "underwear_women_07",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_07.jpg",
+          "full": "underwear/underwear_women_07.png",
+          "names": {
+            "en": "Underwear · Women 07",
+            "zh": "内衣 · 女 07"
+          },
+          "note": "white lace bra, matching lace briefs and garter belt, white thigh-high stockings, white stiletto pumps"
+        },
+        {
+          "id": "underwear_women_08",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_08.jpg",
+          "full": "underwear/underwear_women_08.png",
+          "names": {
+            "en": "Underwear · Women 08",
+            "zh": "内衣 · 女 08"
+          },
+          "note": "plum purple lace bra, matching lace briefs and garter belt, sheer black thigh-high stockings, black stiletto pumps"
+        },
+        {
+          "id": "underwear_women_09",
+          "role": "variant",
+          "thumb": "thumbs/underwear_women_09.jpg",
+          "full": "underwear/underwear_women_09.png",
+          "names": {
+            "en": "Underwear · Women 09",
+            "zh": "内衣 · 女 09"
+          },
+          "note": "tan lace bra, matching lace briefs and garter belt, sheer nude thigh-high stockings, nude stiletto pumps"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "categories": 12,
+    "images": 90,
+    "thumbs": 90,
+    "men": 30,
+    "women": 60
+  }
+}

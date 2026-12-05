@@ -1,0 +1,20 @@
+[project]
+name = "comfyui-h3md-character-sheet-designer"
+description = "H3MD Character Sheet Designer: character sheets with Qwen Image 2.1 in one point-and-click panel. The whole grid is drawn in one pass for consistency, then every cell is redrawn in HD and assembled; export pictures or an H3 RefMod."
+version = "0.1.0"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "YJ" }]
+requires-python = ">=3.10"
+dependencies = []  # nothing beyond a standard ComfyUI install
+classifiers = [
+    "Operating System :: OS Independent",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+]
+
+[project.urls]
+Repository = "https://github.com/1113800942/ComfyUI-H3MD-Character-Sheet-Designer"
+"Bug Tracker" = "https://github.com/1113800942/ComfyUI-H3MD-Character-Sheet-Designer/issues"
+
+[tool.comfy]
+PublisherId = "yj1113800942"
+DisplayName = "H3MD Character Sheet Designer"
