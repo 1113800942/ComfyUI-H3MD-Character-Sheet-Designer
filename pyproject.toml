@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-h3md-character-sheet-designer"
 description = "H3MD Character Sheet Designer: character reference sheets with Qwen Image 2.1 in one point-and-click panel. One whole-body base picture, every other view changed from it (same clothes, size and background); head, expression, bust and portrait cells cut from whole bodies; close-ups, poses, wardrobe, expressions, single-cell redraw, 4K and H3 RefMod export."
-version = "0.1.0"
+version = "0.11"
 license = { text = "AGPL-3.0-or-later" }
 authors = [{ name = "YJ" }]
 requires-python = ">=3.10"

@@ -21,17 +21,6 @@
    "imageCount": 15,
    "images": [
     {
-     "id": "standing_preview",
-     "role": "preview",
-     "thumb": "thumbs/standing_preview.jpg",
-     "full": "standing/standing_preview.png",
-     "names": {
-      "en": "Standing (preview)",
-      "zh": "站立（预览）"
-     },
-     "words": "standing upright facing the camera, arms relaxed at the sides, feet slightly apart"
-    },
-    {
      "id": "standing_01",
      "role": "variant",
      "thumb": "thumbs/standing_01.jpg",
@@ -186,6 +175,18 @@
       "zh": "站立 14"
      },
      "words": "standing facing the camera with both forearms held out to the sides, palms turned up"
+    },
+    {
+     "id": "standing_15",
+     "role": "variant",
+     "thumb": "thumbs/standing_preview.jpg",
+     "full": "standing/standing_preview.png",
+     "names": {
+      "en": "Standing 15",
+      "zh": "站立 15"
+     },
+     "words": "standing upright facing the camera, arms relaxed at the sides, feet slightly apart",
+     "old_id": "standing_preview"
     }
    ]
   },
@@ -198,17 +199,6 @@
    "status": "ready",
    "imageCount": 15,
    "images": [
-    {
-     "id": "sitting_preview",
-     "role": "preview",
-     "thumb": "thumbs/sitting_preview.jpg",
-     "full": "sitting/sitting_preview.png",
-     "names": {
-      "en": "Sitting (preview)",
-      "zh": "坐姿（预览）"
-     },
-     "words": "sitting on a cube turned three-quarters, hands resting on the thighs, feet on the floor"
-    },
     {
      "id": "sitting_01",
      "role": "variant",
@@ -364,6 +354,18 @@
       "zh": "坐姿 14"
      },
      "words": "sitting on a cube in three-quarter view, hands resting on the thighs, feet flat on the floor"
+    },
+    {
+     "id": "sitting_15",
+     "role": "variant",
+     "thumb": "thumbs/sitting_preview.jpg",
+     "full": "sitting/sitting_preview.png",
+     "names": {
+      "en": "Sitting 15",
+      "zh": "坐姿 15"
+     },
+     "words": "sitting on a cube turned three-quarters, hands resting on the thighs, feet on the floor",
+     "old_id": "sitting_preview"
     }
    ]
   },
@@ -376,17 +378,6 @@
    "status": "ready",
    "imageCount": 15,
    "images": [
-    {
-     "id": "squatting_preview",
-     "role": "preview",
-     "thumb": "thumbs/squatting_preview.jpg",
-     "full": "squatting/squatting_preview.png",
-     "names": {
-      "en": "Squatting (preview)",
-      "zh": "蹲姿（预览）"
-     },
-     "words": "in a deep squat turned three-quarters, forearms resting on the knees"
-    },
     {
      "id": "squatting_01",
      "role": "variant",
@@ -542,6 +533,18 @@
       "zh": "蹲姿 14"
      },
      "words": "in a deep squat in three-quarter view, arms folded and resting on the knees"
+    },
+    {
+     "id": "squatting_15",
+     "role": "variant",
+     "thumb": "thumbs/squatting_preview.jpg",
+     "full": "squatting/squatting_preview.png",
+     "names": {
+      "en": "Squatting 15",
+      "zh": "蹲姿 15"
+     },
+     "words": "in a deep squat turned three-quarters, forearms resting on the knees",
+     "old_id": "squatting_preview"
     }
    ]
   },
@@ -554,17 +557,6 @@
    "status": "ready",
    "imageCount": 15,
    "images": [
-    {
-     "id": "kneeling_preview",
-     "role": "preview",
-     "thumb": "thumbs/kneeling_preview.jpg",
-     "full": "kneeling/kneeling_preview.png",
-     "names": {
-      "en": "Kneeling (preview)",
-      "zh": "跪姿（预览）"
-     },
-     "words": "kneeling upright on both knees, turned three-quarters, arms at the sides"
-    },
     {
      "id": "kneeling_01",
      "role": "variant",
@@ -720,6 +712,18 @@
       "zh": "跪姿 14"
      },
      "words": "kneeling upright on both knees facing the camera, knees together, arms at the sides"
+    },
+    {
+     "id": "kneeling_15",
+     "role": "variant",
+     "thumb": "thumbs/kneeling_preview.jpg",
+     "full": "kneeling/kneeling_preview.png",
+     "names": {
+      "en": "Kneeling 15",
+      "zh": "跪姿 15"
+     },
+     "words": "kneeling upright on both knees, turned three-quarters, arms at the sides",
+     "old_id": "kneeling_preview"
     }
    ]
   },
@@ -732,17 +736,6 @@
    "status": "ready",
    "imageCount": 15,
    "images": [
-    {
-     "id": "leaning-forward_preview",
-     "role": "preview",
-     "thumb": "thumbs/leaning-forward_preview.jpg",
-     "full": "leaning-forward/leaning-forward_preview.png",
-     "names": {
-      "en": "Leaning forward (preview)",
-      "zh": "前倾（预览）"
-     },
-     "words": "standing bent forward at the waist in three-quarter view, hands on the knees"
-    },
     {
      "id": "leaning-forward_01",
      "role": "variant",
@@ -898,6 +891,18 @@
       "zh": "前倾 14"
      },
      "words": "standing bent forward in profile, hands on the knees, head lowered"
+    },
+    {
+     "id": "leaning-forward_15",
+     "role": "variant",
+     "thumb": "thumbs/leaning-forward_preview.jpg",
+     "full": "leaning-forward/leaning-forward_preview.png",
+     "names": {
+      "en": "Leaning forward 15",
+      "zh": "前倾 15"
+     },
+     "words": "standing bent forward at the waist in three-quarter view, hands on the knees",
+     "old_id": "leaning-forward_preview"
     }
    ]
   },
@@ -910,17 +915,6 @@
    "status": "ready",
    "imageCount": 15,
    "images": [
-    {
-     "id": "lying_preview",
-     "role": "preview",
-     "thumb": "thumbs/lying_preview.jpg",
-     "full": "lying/lying_preview.png",
-     "names": {
-      "en": "Lying (preview)",
-      "zh": "卧姿（预览）"
-     },
-     "words": "lying on one side on the floor, propped on one elbow with the head resting on the hand, legs extended"
-    },
     {
      "id": "lying_01",
      "role": "variant",
@@ -1078,6 +1072,18 @@
       "zh": "卧姿 14"
      },
      "words": "lying face down on the floor, head resting on the folded arms, body angled toward the camera"
+    },
+    {
+     "id": "lying_15",
+     "role": "variant",
+     "thumb": "thumbs/lying_preview.jpg",
+     "full": "lying/lying_preview.png",
+     "names": {
+      "en": "Lying 15",
+      "zh": "卧姿 15"
+     },
+     "words": "lying on one side on the floor, propped on one elbow with the head resting on the hand, legs extended",
+     "old_id": "lying_preview"
     }
    ]
   },
@@ -1090,17 +1096,6 @@
    "status": "ready",
    "imageCount": 14,
    "images": [
-    {
-     "id": "kneeling-all-fours_preview",
-     "role": "preview",
-     "thumb": "thumbs/kneeling-all-fours_preview.jpg",
-     "full": "kneeling-all-fours/kneeling-all-fours_preview.png",
-     "names": {
-      "en": "Kneeling all fours (preview)",
-      "zh": "跪趴（预览）"
-     },
-     "words": "on all fours on hands and knees, body in three-quarter view, head up"
-    },
     {
      "id": "kneeling-all-fours_01",
      "role": "variant",
@@ -1245,6 +1240,18 @@
       "zh": "跪趴 13"
      },
      "words": "on all fours on hands and knees in three-quarter view, head raised looking forward"
+    },
+    {
+     "id": "kneeling-all-fours_14",
+     "role": "variant",
+     "thumb": "thumbs/kneeling-all-fours_preview.jpg",
+     "full": "kneeling-all-fours/kneeling-all-fours_preview.png",
+     "names": {
+      "en": "Kneeling all fours 14",
+      "zh": "跪趴 14"
+     },
+     "words": "on all fours on hands and knees, body in three-quarter view, head up",
+     "old_id": "kneeling-all-fours_preview"
     }
    ]
   },
@@ -1258,17 +1265,18 @@
    "imageCount": 1,
    "images": [
     {
-     "id": "side-sit_preview",
-     "role": "preview",
+     "id": "side-sit_01",
+     "role": "variant",
      "thumb": "thumbs/side-sit_preview.jpg",
      "full": "side-sit/side-sit_preview.png",
      "status": "parked",
      "names": {
-      "en": "Side sit (preview)",
-      "zh": "侧坐（预览）"
+      "en": "Side sit 01",
+      "zh": "侧坐 01"
      },
      "words": "sitting on the floor with both legs folded to one side, hands resting on the thighs",
-     "zh": "坐在地上, 双腿并拢折向一侧, 双手放在大腿上"
+     "zh": "坐在地上, 双腿并拢折向一侧, 双手放在大腿上",
+     "old_id": "side-sit_preview"
     }
    ]
   },
@@ -1281,17 +1289,6 @@
    "status": "ready",
    "imageCount": 14,
    "images": [
-    {
-     "id": "leaning-back_preview",
-     "role": "preview",
-     "thumb": "thumbs/leaning-back_preview.jpg",
-     "full": "leaning-back/leaning-back_preview.png",
-     "names": {
-      "en": "Leaning back (preview)",
-      "zh": "后仰（预览）"
-     },
-     "words": "sitting on a cube leaning back on both hands, legs together"
-    },
     {
      "id": "leaning-back_01",
      "role": "variant",
@@ -1436,6 +1433,18 @@
       "zh": "后仰 13"
      },
      "words": "perched on a cube leaning back on one hand, legs crossed at the ankles, in three-quarter view"
+    },
+    {
+     "id": "leaning-back_14",
+     "role": "variant",
+     "thumb": "thumbs/leaning-back_preview.jpg",
+     "full": "leaning-back/leaning-back_preview.png",
+     "names": {
+      "en": "Leaning back 14",
+      "zh": "后仰 14"
+     },
+     "words": "sitting on a cube leaning back on both hands, legs together",
+     "old_id": "leaning-back_preview"
     }
    ]
   },
@@ -1448,17 +1457,6 @@
    "status": "ready",
    "imageCount": 14,
    "images": [
-    {
-     "id": "twisting_preview",
-     "role": "preview",
-     "thumb": "thumbs/twisting_preview.jpg",
-     "full": "twisting/twisting_preview.png",
-     "names": {
-      "en": "Twisting (preview)",
-      "zh": "扭转（预览）"
-     },
-     "words": "standing in profile with the upper body twisted toward the camera, arms relaxed"
-    },
     {
      "id": "twisting_01",
      "role": "variant",
@@ -1603,6 +1601,18 @@
       "zh": "扭转 13"
      },
      "words": "standing in three-quarter view with the arms crossed and the torso twisted"
+    },
+    {
+     "id": "twisting_14",
+     "role": "variant",
+     "thumb": "thumbs/twisting_preview.jpg",
+     "full": "twisting/twisting_preview.png",
+     "names": {
+      "en": "Twisting 14",
+      "zh": "扭转 14"
+     },
+     "words": "standing in profile with the upper body twisted toward the camera, arms relaxed",
+     "old_id": "twisting_preview"
     }
    ]
   },
@@ -1615,17 +1625,6 @@
    "status": "ready",
    "imageCount": 14,
    "images": [
-    {
-     "id": "special_preview",
-     "role": "preview",
-     "thumb": "thumbs/special_preview.jpg",
-     "full": "special/special_preview.png",
-     "names": {
-      "en": "Special (preview)",
-      "zh": "特殊（预览）"
-     },
-     "words": "kneeling on one knee with the other foot planted forward, one hand on the raised knee"
-    },
     {
      "id": "special_01",
      "role": "variant",
@@ -1770,6 +1769,18 @@
       "zh": "特殊 13"
      },
      "words": "standing in three-quarter view with the arms crossed and one leg crossed in front of the other"
+    },
+    {
+     "id": "special_14",
+     "role": "variant",
+     "thumb": "thumbs/special_preview.jpg",
+     "full": "special/special_preview.png",
+     "names": {
+      "en": "Special 14",
+      "zh": "特殊 14"
+     },
+     "words": "kneeling on one knee with the other foot planted forward, one hand on the raised knee",
+     "old_id": "special_preview"
     }
    ]
   },
@@ -1782,17 +1793,6 @@
    "status": "ready",
    "imageCount": 14,
    "images": [
-    {
-     "id": "cute_preview",
-     "role": "preview",
-     "thumb": "thumbs/cute_preview.jpg",
-     "full": "cute/cute_preview.png",
-     "names": {
-      "en": "Cute (preview)",
-      "zh": "可爱（预览）"
-     },
-     "words": "sitting on the floor hugging the knees, in three-quarter view"
-    },
     {
      "id": "cute_01",
      "role": "variant",
@@ -1937,6 +1937,18 @@
       "zh": "可爱 13"
      },
      "words": "sitting on the floor with the legs open in a V, hands on the floor between the feet"
+    },
+    {
+     "id": "cute_14",
+     "role": "variant",
+     "thumb": "thumbs/cute_preview.jpg",
+     "full": "cute/cute_preview.png",
+     "names": {
+      "en": "Cute 14",
+      "zh": "可爱 14"
+     },
+     "words": "sitting on the floor hugging the knees, in three-quarter view",
+     "old_id": "cute_preview"
     }
    ]
   }

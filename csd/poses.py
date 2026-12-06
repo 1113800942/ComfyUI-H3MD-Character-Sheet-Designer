@@ -69,6 +69,10 @@ def find(pid: str) -> dict | None:
                     "zh_after": (im.get("zh_after") or "").strip(),   # closing words of the sentence (user's way)
                     "status": c.get("status") or "ready",
                 }
+    for c in _data().get("categories") or []:   # an old "<category>_preview" id: the picture now has a number
+        for im in c.get("images") or []:          # (user 2026-12-05 21:44)
+            if im.get("old_id") == want and im.get("id"):
+                return find(im["id"])
     return None
 
 

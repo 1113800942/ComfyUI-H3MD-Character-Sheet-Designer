@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11 - 2026-12-05
+- Pose library: the one unnumbered "preview" picture of each category now carries a number and sits at the end of
+  its category (standing_15, sitting_15, …, side-sit_01); none was identical to another picture. Sheets saved with an
+  old "<category>_preview" pose still load the same picture.
+
 ## 0.1.0 - 2026-12-05 - first release
 - Eight layouts: Single portrait, Hero + 4, Head 2×2, Full body 2×2, Turnaround, Expressions 2×3, Closeups 2×2, Closeups 2×2 (Adult).
 - One whole-body base drawn from your pictures; every other view (45°, profile, back, a picked pose) changed from it.
