@@ -1210,6 +1210,10 @@ class Panel {
   }
 
   async queue(patch) {
+    // a prop picture needs the user's words on how it is placed (user 2026-12-05 22:59): no words, no run
+    const bareProp = !patch?.upscale && (this.state.refs || []).some((r) => r && r.role === "prop" && r.enabled !== false
+      && (r.file || r.lib_id) && !String(r.note || "").trim());
+    if (bareProp) { this.flash = this.T("prop.neednote"); alert(this.T("prop.neednote")); this.busy = null; this.render(); return; }
     Object.assign(this.state, patch);
     this.write();
     try { await app.queuePrompt(0, 1); }

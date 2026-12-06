@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12 - 2026-12-06
+- Pose cells: a first cell with a pose is drawn with the pose mannequin as the canvas (picture 1), the character
+  giving only the looks, the head / chest-back / camera written out, and the background picture shown from the
+  mannequin's camera. Cells changed from the first cell with a pose use a new plain sentence and load
+  bfs_body_swap_v1.0 and Qwen2.1_Anime_consistency (1.0 each; skipped and named in the report when missing).
+  The base model is loaded once for both chains.
+- Props: a prop picture is always named in the prompt as "图N：{your note}" (the old "held in the hand" wording is
+  gone); Run refuses a prop picture without a note.
+- 8 steps: the uncensored LoRA is in the default LoRA list (8 steps only).
+
 ## 0.11 - 2026-12-05
 - Pose library: the one unnumbered "preview" picture of each category now carries a number and sits at the end of
   its category (standing_15, sitting_15, …, side-sit_01); none was identical to another picture. Sheets saved with an

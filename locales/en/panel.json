@@ -44,6 +44,7 @@
   "role.face": "Face",
   "role.outfit": "Outfit",
   "role.background": "Background",
+  "prop.neednote": "Write how the prop is placed under the prop picture (for example: on the floor in front of her), then run.",
   "role.prop": "Prop",
   "role.other": "Other",
   "seed": "Seed",

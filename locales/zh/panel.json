@@ -44,6 +44,7 @@
   "role.face": "脸",
   "role.outfit": "服装",
   "role.background": "背景",
+  "prop.neednote": "请在道具图下面写上道具怎么放（例如：放在身前地板上），写好再运行。",
   "role.prop": "道具",
   "role.other": "其他",
   "seed": "种子",

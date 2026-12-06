@@ -94,6 +94,17 @@ PE_LOADER_SETTINGS = {"T2I GGUF": "qwenimage-pe/pe_t2i_heretic-Q4_K_M.gguf", "I2
                       "Unload Model After Generation": True, "Plan Tokens": -1}
 SWAP_LORAS = ("bfs_body_swap_v1.0_qwen_2.1.safetensors", "Qwen_2.1 bfs_body_swap_v1.0.safetensors")
 SWAP_REF_MP = 0.59
+# pose cells changed from the first one (user 2026-12-06 04:03 / 04:33 / 04:38): these two LoRAs, no fixed trigger words
+POSE_CELL_LORAS = (SWAP_LORAS, ("Qwen2.1_Anime_consistency.safetensors",))
+
+
+def _pose_cell_loras() -> tuple[list[str], list[str]]:
+    """(found file names, missing names) of the two pose-cell LoRAs; a missing one is skipped and named in the report."""
+    got, miss = [], []
+    for names in POSE_CELL_LORAS:
+        f = next((M._find("loras", n) for n in names if M._find("loras", n)), None)
+        (got.append(f) if f else miss.append(names[-1]))
+    return got, miss
 
 
 def _swap_lora() -> str | None:
@@ -187,9 +198,16 @@ def _detail(spec):
     return spec.detail_pass and spec.resolution != "4K" and M.node_available(S.UPSCALER_NODES["vosr2"])
 
 
-def _model_chain(g, tier: dict, found_tier: dict, loras: list[dict], swap: str | None = None):
+def _model_chain(g, tier: dict, found_tier: dict, loras: list[dict], swap: str | None = None, extra=(), trunk=None):
     """UNET -> QwenImage21Cache -> Sage attention (when KJNodes is there) -> speed LoRA -> Settings LoRAs ->
-    AuraFlow: the order of the user's qwen_image_2_1_图片编辑+官方提示词增强.json."""
+    AuraFlow: the order of the user's qwen_image_2_1_图片编辑+官方提示词增强.json. `trunk` = a UNET -> Cache -> Sage
+    already in the graph, shared so the base model is loaded once (review 2026-12-06)."""
+    m = trunk if trunk is not None else _model_trunk(g, found_tier)
+    return _model_tail(g, m, found_tier, loras, swap, extra)
+
+
+def _model_trunk(g, found_tier: dict):
+    """UNET -> QwenImage21Cache -> Sage attention."""
     if M.is_gguf(found_tier["unet"]):   # a GGUF base model (small cards): ComfyUI-GGUF's loader
         if not M.node_available([M.GGUF_LOADER]):
             raise RuntimeError(f"{TAG} {found_tier['unet']} is a GGUF model: install ComfyUI-GGUF (ComfyUI Manager), "
@@ -200,8 +218,15 @@ def _model_chain(g, tier: dict, found_tier: dict, loras: list[dict], swap: str |
     m = g.node("QwenImage21Cache", model=m, device="auto", dtype="default").out(0)
     if M.node_available(["PathchSageAttentionKJ"]):
         m = g.node("PathchSageAttentionKJ", model=m, sage_attention="auto", allow_compile=False).out(0)
+    return m
+
+
+def _model_tail(g, m, found_tier: dict, loras: list[dict], swap: str | None = None, extra=()):
+    """trunk -> (body swap) -> (pose-cell LoRAs) -> speed LoRA -> Settings LoRAs."""
     if swap:   # the body-swap LoRA, in front of the speed LoRA (the order of the tests of 2026-12-04)
         m = g.node("LoraLoaderModelOnly", model=m, lora_name=swap, strength_model=1.0).out(0)
+    for name in extra:   # pose cells changed from the first one: body swap + consistency, 1.0 each (user 2026-12-06 04:03)
+        m = g.node("LoraLoaderModelOnly", model=m, lora_name=name, strength_model=1.0).out(0)
     if found_tier.get("step_lora"):
         m = g.node("LoraLoaderModelOnly", model=m, lora_name=found_tier["step_lora"], strength_model=1.0).out(0)
     for l in loras:
@@ -379,7 +404,11 @@ class H3MDCharacterSheetDesigner:
         if spec.export_refmod and not (M.node_available([S.REFMOD_NODE]) and M.h3_video_vae()):
             raise RuntimeError(f"{TAG} RefMod export needs ComfyUI-MiniMaxH3Mod and the MiniMax H3 video VAE in "
                                f"models/vae; or turn the export off.")
-        report = build_report(spec, warnings, found) + ("\nLoRA trigger words: on" if spec.active_trigger else "")
+        pose_loras, pose_loras_missing = _pose_cell_loras()
+        report = build_report(spec, warnings, found) + ("\nLoRA trigger words: on" if spec.active_trigger else "") \
+            + (("\nPose cells changed from the first: " + (", ".join(os.path.basename(x) + " @1.0" for x in pose_loras) or "no extra LoRA")
+                + "".join(f" · {x} not found, skipped" for x in pose_loras_missing))
+               if any((c or {}).get("pose") for c in spec.cells.values()) else "")
         if missing:
             raise RuntimeError(f"{TAG} Missing model files: {', '.join(missing)}. "
                                f"See the Help page in the panel for where each one goes.\n\n{report}")
@@ -398,10 +427,12 @@ class H3MDCharacterSheetDesigner:
         g = GraphBuilder()
         # (12:09 the uncensored LoRA was forced on the adult board at 2 steps; taken out 12:11 - the user: the 2-step
         # base model and the text encoder are uncensored already, it need not be loaded)
-        base = _model_chain(g, tier, ftier, _tier_loras(found, spec.speed))
+        trunk = _model_trunk(g, ftier)   # one base model load, shared by every chain (review 2026-12-06)
+        base = _model_chain(g, tier, ftier, _tier_loras(found, spec.speed), trunk=trunk)
         clip = g.node("CLIPLoader", clip_name=found["clip"], type="qwen_image", device="default").out(0)
         vae = g.node("VAELoader", vae_name=found["vae"]).out(0)
         model = _finish(g, tier, base)
+        pose_model = None   # built when a pose cell changed from the first one is drawn
 
         loaded = [_load_ref(g, r) for r in refs]
         has_face = any(r["role"] == "face" for r in refs)
@@ -606,7 +637,10 @@ class H3MDCharacterSheetDesigner:
             elif derived and pics[-1]["role"] == "angle" and c0.view in P.ANGLE_DIR_ZH:
                 request = "图1中的人照图2的姿势, " + P.ANGLE_DIR_ZH[c0.view]
             elif derived:
-                request = "图1中的人照图2的姿势" if len(pics) > 1 else (P.HEAD_TURN_ZH.get(c0.view)
+                # a pose cell: + the head / feet sentence (user 23:47 / 23:48, ②)
+                # a pose cell: the user's sentence (2026-12-06 03:59, replaces the 12-05 23:47 head / feet one)
+                request = (P.POSE_SWAP_ZH if pics[-1]["role"] == "pose"
+                           else "图1中的人照图2的姿势") if len(pics) > 1 else (P.HEAD_TURN_ZH.get(c0.view)
                                                                      or P.cell_request(c0.view, pics))
             else:
                 request = P.cell_request(draw_view, pics, words=words, extra=(spec.extra_prompt or "").strip(),
@@ -634,13 +668,17 @@ class H3MDCharacterSheetDesigner:
                                           "pe_model": pe_model},
                               **{f"Image {j}": n for j, n in enumerate(imgs, start=1)}).out(0)
             prompts[f"prompt_{i + 1}"] = text
+            swap_cell = derived and pics[-1]["role"] == "pose"   # user 2026-12-06 04:33: body swap + consistency LoRAs
+            if swap_cell and pose_model is None:
+                pose_model = _finish(g, tier, _model_chain(g, tier, ftier, _tier_loras(found, spec.speed), extra=pose_loras, trunk=trunk))
+            # pose cells take the fixed trigger words too: the right column looked clearly more real (user 2026-12-06 05:03)
             if spec.active_trigger:
                 text = g.node("StringConcatenate", string_a=spec.active_trigger.strip(), string_b=text,
                               delimiter="，").out(0)
             enc = g.node("TextEncodeQwenImage21", clip=clip, vae=vae, prompt=text, negative_prompt="", resolution=1024,
                          **{f"images.image_{j}": n for j, n in enumerate(imgs, start=1)})
             lat = g.node("EmptyLatentImage", width=gw, height=gh, batch_size=1).out(0)
-            out = g.node("VAEDecode", samples=_sample(g, tier, model, enc.out(0), enc.out(1), lat, cseed),
+            out = g.node("VAEDecode", samples=_sample(g, tier, pose_model if swap_cell else model, enc.out(0), enc.out(1), lat, cseed),
                          vae=vae).out(0)
             pose_img = None   # every cell is drawn at its own canvas now
             has_expr = bool(cfg.get("expr") and S.takes_expr(c0.view, cfg))

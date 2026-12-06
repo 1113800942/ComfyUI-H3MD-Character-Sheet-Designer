@@ -368,7 +368,8 @@ def cell_pictures(refs: list[dict], posed: str | None) -> list[dict]:
     pose = [r for r in refs if r["role"] == "pose" and posed and r.get("lib_id") == posed][:1]
     rest = [r for r in refs if r["role"] == "outfit"] + \
            [r for r in refs if r["role"] in ("prop", "background", "other") or (r["role"] == "face" and r not in person)]
-    return person + pose + rest
+    # a first cell with a pose (user 2026-12-06 04:33): 图1 = the mannequin (the canvas), 图2 = the character
+    return (pose + person + rest) if pose else (person + rest)
 
 
 def _wear(pics: list[dict]) -> str:
@@ -404,7 +405,10 @@ def _others(pics: list[dict]) -> str:
     for n, r in enumerate(pics, start=1):
         note = (r.get("note") or "").strip()
         if r["role"] == "prop":
-            bits.append(f"手里拿着图{n}的{note or '道具'}")
+            # the prop picture stays named (图N); the user's own note says how it is placed, added word for word
+            # (user 2026-12-05 22:00 / 22:51: "手里拿着" taken out, 图N kept); no note: still named, "图N" (22:59 A;
+            # the panel also refuses to run without a note, 22:59 B)
+            bits.append(f"图{n}：{note}" if note else f"图{n}")
         elif r["role"] == "background":
             bits.append(f"背景用图{n}")
         elif r["role"] == "other":
@@ -449,16 +453,67 @@ ORIG_BUTT = ("Framed on the buttocks seen from directly behind at hip height: bo
 ADULT_BASE_ZH = "图1中的人全身赤裸不穿任何衣服自然站立面对镜头，" + ORIG_BREASTS + "，" + ORIG_GROIN + "，背景用图{bg}"
 # the back view: plain words only, no mannequin, no enhancer (user 12:08 / 12:09)
 ADULT_BACK_ZH = "图1中的人全身赤裸不穿任何衣服, 全身站立, 背对镜头, 看不到脸, 看得到后脑勺的头发，" + ORIG_BUTT
+# the user's sentence (2026-12-05 23:47), after "图2的姿势" in pose cells only: ① the base cell, ② a changed cell (23:48)
+POSE_HEAD_FEET_ZH = "头部和脚部的朝向和角度要完全和图2中人偶的头部和脚部朝向一致"
 LIGHT_GREY = "#cfcfd3"   # the panel's "Light grey" backdrop
+
+
+# A first cell with a pose (tested 2026-12-06 02:32-04:42, user 04:33 / 04:38): 图1 = the mannequin as the canvas;
+# the character only gives the looks; the enhancer writes out head / chest-back / camera; then the background picture
+# is shown from 图1's camera. The "写明……" sentences are mine, tested and accepted by the user (04:38).
+FIRST_POSE_HEAD_BODY = ("头的转向、倾斜和视线方向照图1中人体模型的头部，写明脸和后脑勺各朝哪个方向（朝镜头、朝画面左侧或右侧、朝上、朝下）；"
+                        "胸口和后背的朝向照图1中人体模型的身体，写明胸口朝上、朝下、朝镜头还是背对镜头。")
+FIRST_POSE_KEEP = "保持图1中人体模型的姿势、身体朝向、头的位置和朝向、四肢摆放、{keep}完全不变，写明镜头从人物的哪一侧拍、镜头高低、俯视还是平视。"
+FIRST_POSE_BG = "然后将人物融入图{b}的背景中，图{b}的场景按图1的镜头方向、高低和俯视角度重新呈现，人物和地面的空间关系照图1不变。"
+# a cell changed from the first one with a pose: the user's way of saying it (2026-12-06 03:45 / 03:57 / 03:59)
+POSE_SWAP_ZH = "图1中的人照图2的姿势, 严格保持图2中人偶的姿势不变, 四肢和脸的朝向不变, 身体大小与背景要和谐自然"
+
+
+def first_pose_request(pics: list[dict]) -> str:
+    """The sentence of a first cell with a pose (pictures from cell_pictures: 图1 mannequin, 图2 character, ...)."""
+    f = next(n for n, r in enumerate(pics, start=1) if r["role"] == "face")
+    outfits = [(n, r) for n, r in enumerate(pics, start=1) if r["role"] == "outfit"]
+    text = f"在图1上，把图1中的人体模型换成图{f}中的人"
+    if len(outfits) == 1 and S.norm_slot(outfits[0][1].get("slot", "outfit")) == "outfit":
+        text += f"，穿上图{outfits[0][0]}中的整套服装和配饰"          # the tested words (one whole outfit)
+    elif outfits:
+        text += "，穿上" + _wear(pics).removeprefix("穿")            # the plugin's words (user 04:38)
+    text += f"。图{f}只提供长相：五官、脸型、发型、发色和肤色；" + FIRST_POSE_HEAD_BODY
+    if outfits:
+        text += "服装的颜色、款式和面料以" + "、".join(f"图{n}" for n, _ in outfits) + "为准。"
+    for n, r in enumerate(pics, start=1):
+        note = (r.get("note") or "").strip()
+        if r["role"] == "prop":
+            text += f"图{n}：{note}。" if note else f"图{n}。"
+        elif r["role"] == "other":
+            text += f"加上图{n}的{note or '细节'}。"
+    b = next((n for n, r in enumerate(pics, start=1) if r["role"] == "background"), None)
+    text += FIRST_POSE_KEEP.format(keep="镜头角度和构图" if b else "镜头角度、构图和背景")
+    if b:
+        text += FIRST_POSE_BG.format(b=b)
+    return text
 
 
 def cell_request(view: str, pics: list[dict], pose_zh: str = "", words: str = "", extra: str = "",
                  frame: int = 0) -> str:
     """The plain request for one cell (goes to the enhancer). pose_zh: the pose in words (poses.json zh)."""
+    if pics and pics[0]["role"] == "pose":   # a first cell with a pose (user 2026-12-06 04:33): its own sentence
+        text = first_pose_request(pics)
+        for n, r in enumerate(pics, start=1):
+            note = (r.get("note") or "").strip()
+            if note and r["role"] in ("face", "outfit"):
+                text += f"，图{n}：{note}"
+        if words:
+            text += "，" + words
+        if extra:
+            text += "，" + extra
+        return text
     wear = _wear(pics)
     if any(r["role"] == "pose" for r in pics):
         # the user's sentence (2026-12-05 00:39): 图1中的人用图2的姿势穿图3衣服
-        text = "图1中的人用图2的姿势" + wear + (f", {pose_zh}" if pose_zh else "")
+        # + the head / feet sentence, word for word (user 2026-12-05 23:47; ① ② only, 23:48)
+        text = ("图1中的人用图2的姿势, " + POSE_HEAD_FEET_ZH + (", " + wear if wear else "")
+                + (f", {pose_zh}" if pose_zh else ""))
     elif view in VIEW_ZH:
         # the 45-degree sentence says 穿图2中的衣服 (user's words); the others 穿图2衣服
         wear45 = (re.sub(r"(图\d+)衣服", r"\1中的衣服", wear) + ",") if wear else ""

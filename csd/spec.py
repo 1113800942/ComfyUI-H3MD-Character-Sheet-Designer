@@ -248,7 +248,10 @@ FIXED_LORAS = [
 # The LoRA list a new sheet starts with (Settings can change, add and remove entries). User 2026-12-04 22:02: detailer
 # 0.6 + low-resolution slider -2 on at all three speeds, as in the user's current workflows (2-step body-swap runs of
 # 2026-12-04 21:50). Before: detailer 0.7, on at 25 steps only (from the 10-30 "Qwen2.1 image editor.json").
-DEFAULT_LORAS = [{"file": f, "strength": st, "tiers": ["2", "8", "25"], "on": True} for f, st in FIXED_LORAS]
+DEFAULT_LORAS = [{"file": f, "strength": st, "tiers": ["2", "8", "25"], "on": True} for f, st in FIXED_LORAS] + [
+    # user 2026-12-05 23:48 / 23:49: the uncensor LoRA with those two, by default at 8 steps only; 1.0 as in the
+    # user's own 8-step setting (outline, 12-04 00:46 "uncensored 1.0")
+    {"file": "qwen-image-2.1-uncensored-lora.safetensors", "strength": 1.0, "tiers": ["8"], "on": True}]
 # The fixed trigger words of the detailer / low-resolution LoRA pair, from the user's "Qwen2.1 image editor.json"
 # (CR Prompt Text #16, joined in front of the prompt by CR Text Concatenate #46 with "，"); wording as the user gave
 # it on 2026-12-02. A fixed box under the LoRAs in Settings, ticked or not by the user; when ticked it goes in front of
