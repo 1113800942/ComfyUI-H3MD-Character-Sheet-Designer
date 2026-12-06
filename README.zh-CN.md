@@ -64,6 +64,7 @@ Copyright (C) 2026 YJ · 许可证：AGPL-3.0-or-later（见[许可证](#许可�
 | `qwen_image_2.1_vae_bf16.safetensors` | `vae` | VAE |
 | `qwen2-1-detailer-v1-elusarcas.safetensors`（0.6） | `loras` | 默认 LoRA |
 | `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors`（−2） | `loras` | 默认 LoRA |
+| `qwen-image-2.1-uncensored-lora.safetensors`（[Qwen-Image-2.1-Uncensored-GGUF](https://huggingface.co/karljsamuel/Qwen-Image-2.1-Uncensored-GGUF)） | `loras` | 8 步默认 LoRA（1.0） |
 | `bfs_body_swap_v1.0_qwen_2.1.safetensors`（[BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap)） | `loras` | 从第 1 格改出的姿势格（1.0，插件自动加载） |
 | `Qwen2.1_Anime_consistency.safetensors`（[Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs)） | `loras` | 从第 1 格改出的姿势格（1.0，插件自动加载） |
 | `qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf`、`pe_t2i_heretic-Q4_K_M.gguf`、`pe_i2i_heretic.mmproj-bf16.gguf` | 照 ComfyUI-Prompt-Enhancer 的要求 | 提示词增强器 |

@@ -69,6 +69,7 @@ Copyright (C) 2026 YJ · License: AGPL-3.0-or-later (see [License](#license))
 | `qwen_image_2.1_vae_bf16.safetensors` | `vae` | VAE |
 | `qwen2-1-detailer-v1-elusarcas.safetensors` (0.6) | `loras` | default LoRA |
 | `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors` (−2) | `loras` | default LoRA |
+| `qwen-image-2.1-uncensored-lora.safetensors` ([Qwen-Image-2.1-Uncensored-GGUF](https://huggingface.co/karljsamuel/Qwen-Image-2.1-Uncensored-GGUF)) | `loras` | default LoRA at 8 steps (1.0) |
 | `bfs_body_swap_v1.0_qwen_2.1.safetensors` ([BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap)) | `loras` | pose cells changed from the first cell (1.0, loaded by the node) |
 | `Qwen2.1_Anime_consistency.safetensors` ([Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs)) | `loras` | pose cells changed from the first cell (1.0, loaded by the node) |
 | `qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf`, `pe_t2i_heretic-Q4_K_M.gguf`, `pe_i2i_heretic.mmproj-bf16.gguf` | as ComfyUI-Prompt-Enhancer asks | prompt enhancer |
