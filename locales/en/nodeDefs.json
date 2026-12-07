@@ -1,6 +1,6 @@
 {
   "H3MDCharacterSheetDesigner": {
-    "display_name": "H3MD Character Sheet Designer v0.1.0",
+    "display_name": "H3MD Character Sheet Designer v0.13",
     "description": "Character sheets with Qwen Image 2.1: the whole grid in one pass, every cell redrawn in HD.",
     "inputs": {
       "sheet_data": {"name": "sheet_data", "tooltip": "Written by the panel; not meant for typing."}

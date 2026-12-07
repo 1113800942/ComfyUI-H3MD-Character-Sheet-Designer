@@ -248,10 +248,48 @@ FIXED_LORAS = [
 # The LoRA list a new sheet starts with (Settings can change, add and remove entries). User 2026-12-04 22:02: detailer
 # 0.6 + low-resolution slider -2 on at all three speeds, as in the user's current workflows (2-step body-swap runs of
 # 2026-12-04 21:50). Before: detailer 0.7, on at 25 steps only (from the 10-30 "Qwen2.1 image editor.json").
+# the pose-cell LoRAs (body swap, consistency) and where to get them; the body swap LoRA is also known under the
+# name the user saved it as
+POSE_LORA_FILES = ["bfs_body_swap_v1.0_qwen_2.1.safetensors", "Qwen2.1_Anime_consistency.safetensors"]
+POSE_LORA_LINKS = {"bfs_body_swap_v1.0_qwen_2.1.safetensors": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap",
+                   "Qwen2.1_Anime_consistency.safetensors": "https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs"}
+LORA_ALIASES = {"bfs_body_swap_v1.0_qwen_2.1.safetensors": ["Qwen_2.1 bfs_body_swap_v1.0.safetensors"]}
 DEFAULT_LORAS = [{"file": f, "strength": st, "tiers": ["2", "8", "25"], "on": True} for f, st in FIXED_LORAS] + [
     # user 2026-12-05 23:48 / 23:49: the uncensor LoRA with those two, by default at 8 steps only; 1.0 as in the
     # user's own 8-step setting (outline, 12-04 00:46 "uncensored 1.0")
-    {"file": "qwen-image-2.1-uncensored-lora.safetensors", "strength": 1.0, "tiers": ["8"], "on": True}]
+    {"file": "qwen-image-2.1-uncensored-lora.safetensors", "strength": 1.0, "tiers": ["8"], "on": True}] + [
+    # the two LoRAs of the cells changed from the first one (pose and side cells), shown in the list (user 2026-12-06
+    # 21:14-21:20): on, 1.0, every speed; "cells": "pose" = used only there, never on the first cell or a close-up
+    {"file": f, "strength": 1.0, "tiers": ["2", "8", "25"], "on": True, "cells": "pose"} for f in POSE_LORA_FILES]
+# RunningHub (lists no LoRA files, loads the name it is given): its library names for our files (user 2026-12-06 11:52:
+# the names in the user's RH workflow "Qwen2.1 One Click Head Swap"; the slider is RH's V1)
+RH_LORA_NAMES = {
+    "qwen2-1-detailer-v1-elusarcas.safetensors": "elusarcas-qwen2-1-detailer-v1.safetensors",
+    "Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors": "Qwen-Image-2.1 Low_Resolution_Slider_V1.safetensors",
+    "bfs_body_swap_v1.0_qwen_2.1.safetensors": "bfs_body_swap_v1.0_qwen_2.1_3252381.safetensors",
+}
+
+
+def on_cloud() -> bool:
+    """True on a server that lists no LoRA and no base-model files (RunningHub, checked 2026-12-06: both lists empty);
+    a local install always lists its base models. False in the dry checks."""
+    try:
+        import folder_paths
+        return not any(folder_paths.get_filename_list(k) for k in ("loras", "diffusion_models"))
+    except Exception:
+        return False
+
+
+def rh_name(file: str) -> str:
+    """On RunningHub our name -> RH's library name; locally an RH name saved on RunningHub -> our name."""
+    if on_cloud():
+        return RH_LORA_NAMES.get(file, file)
+    return {v: k for k, v in RH_LORA_NAMES.items()}.get(file, file)
+
+
+def default_loras() -> list[dict[str, Any]]:
+    """DEFAULT_LORAS, with RunningHub's library names when on RunningHub."""
+    return [dict(l, file=rh_name(l["file"]), tiers=list(l["tiers"])) for l in DEFAULT_LORAS]
 # The fixed trigger words of the detailer / low-resolution LoRA pair, from the user's "Qwen2.1 image editor.json"
 # (CR Prompt Text #16, joined in front of the prompt by CR Text Concatenate #46 with "，"); wording as the user gave
 # it on 2026-12-02. A fixed box under the LoRAs in Settings, ticked or not by the user; when ticked it goes in front of
@@ -284,7 +322,7 @@ class SheetSpec:
     adult: bool = False
     seed: int = 0
     colour: dict[str, float] = field(default_factory=lambda: dict(COLOUR_DEFAULT))          # temperature / brightness / contrast / saturation / gamma
-    loras: list[dict[str, Any]] = field(default_factory=lambda: [dict(l, tiers=list(l["tiers"])) for l in DEFAULT_LORAS])
+    loras: list[dict[str, Any]] = field(default_factory=lambda: default_loras())
     lora_trigger: str = LORA_TRIGGER                                 # Settings: the fixed trigger words box
     trigger_on: bool = True                                          # Settings: its tick
     detail_pass: bool = True                                         # VOSR2 1x on every HD cell (user's workflows)
@@ -376,7 +414,8 @@ def parse_payload(raw: Any) -> tuple[SheetSpec, list[str]]:
                     spec.colour[k] = min(hi, max(lo, float(data["colour"][k])))
             except (TypeError, ValueError):
                 pass
-    spec.export_refmod = bool(data.get("exportRefmod", False))
+    # RefMod export is hidden on RunningHub (user 2026-12-06 11:52): it is written to models/refmods/ there, out of reach
+    spec.export_refmod = bool(data.get("exportRefmod", False)) and not on_cloud()
     spec.pe_unload = bool(data.get("peUnload", True))
     try:
         spec.pe_plan = int(data.get("pePlan", 800))
@@ -405,7 +444,10 @@ def parse_payload(raw: Any) -> tuple[SheetSpec, list[str]]:
             # the detailer LoRA is 0.6 (user 2026-12-04 22:02); sheets saved before still carry the old 0.7 (user 12-05 10:06)
             if "qwen2-1-detailer-v1-elusarcas" in str(l["file"]).lower() and abs(stv - 0.7) < 1e-9:
                 stv = 0.6
-            spec.loras.append({"file": str(l["file"]), "strength": stv, "tiers": tiers, "on": bool(l.get("on", True))})
+            row = {"file": rh_name(str(l["file"])), "strength": stv, "tiers": tiers, "on": bool(l.get("on", True))}
+            if l.get("cells") == "pose":   # a pose-cell LoRA row (user 2026-12-06 21:20)
+                row["cells"] = "pose"
+            spec.loras.append(row)
     rd = data.get("redo")
     if isinstance(rd, dict) and rd.get("run") and isinstance(rd.get("index"), int):
         spec.redo = {"run": str(rd["run"]), "index": int(rd["index"]), "rewrite": bool(rd.get("rewrite"))}

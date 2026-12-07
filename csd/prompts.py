@@ -433,6 +433,9 @@ FRAME_VIEWS = ("full_front", "full_45_right", "full_profile_left", "full_back")
 ANGLE45_ZH = ("图1中的人原有身材不变, 按图2的姿势, 四分之三侧面视角, 全身站立，整个人的头部朝向,脸朝向通通50度,"
               "鼻子的中轴线和双腿间中轴线相同, 望向画面外侧(斜前方)不要看镜头, 镜头里人物只能看到侧面")
 ANGLE45_POSE = "twisting_02"
+# pose and side cells changed from the first one: + the face picture cut to hair + face as picture {n} (the last), the
+# user's sentence (2026-12-06 20:31 / 21:03-21:05), put after the cell's own sentence
+FACE_CUT_ZH = ", 图{n}只提供长相：五官、脸型、发型、发色和肤色, 全身皮肤为真实皮肤质感，所有裸露皮肤的肤色与图{n}一致"
 # profile and back - picture 2 = the angle mannequin, through the enhancer (tested 09:25, user chose this 10:10)
 ANGLE_DIR_ZH = {"full_profile_left": "全身站立, 90度正侧面, 脸、肩、身体和脚尖都朝画面左侧, 只看得到一只眼睛",
                 "full_back": "全身站立, 背对镜头, 看不到脸, 看得到后脑勺的头发、衣服的背面和鞋跟"}

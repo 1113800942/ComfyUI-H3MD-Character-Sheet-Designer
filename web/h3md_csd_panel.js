@@ -757,6 +757,7 @@ class Panel {
   }
 
   exportSection() {
+    if (rhShell()) return null;   // RunningHub: RefMod export hidden (user 2026-12-06 11:52), the file would stay on its server
     const ok = !!this.models?.refmod, on = !!this.state.exportRefmod && ok;
     return el("div", {}, el("div", { class: "csd-h" }, this.T("sec.export")),
       el("button", { class: "csd-toggle", disabled: !ok, "aria-pressed": String(on), title: ok ? this.T("export.tip") : this.T("export.missing"),
@@ -810,11 +811,12 @@ class Panel {
           onchange: (e) => this.set({ extraPrompt: e.target.value }) }, s.extraPrompt || ""),
         el("div", { style: "font-size:10.5px;color:var(--mut);margin-top:3px" }, this.T("extra.tip"))),
       el("div", {}, el("div", { class: "csd-h" }, this.T("sec.resolution")), el("div", { class: "csd-res" }, ...res,
-          // 4K is a button (user 2026-12-05 05:17 / 05:18, orange): upscales the shown 1440p result, else a warning
-          el("button", { disabled: !!this.busy, title: this.T("k4.tip"), onclick: () => this.make4K(this.current),
+          // 4K is a button (user 2026-12-05 05:17 / 05:18, orange): upscales the shown 1440p result, else a warning.
+          // Hidden on RunningHub (2026-12-06): it reads the last run from temp/, which the RH page cannot reach (E1)
+          rhShell() ? null : el("button", { disabled: !!this.busy, title: this.T("k4.tip"), onclick: () => this.make4K(this.current),
             style: "background:#e8892b;border-color:#e8892b;color:#1a1208" },
             el("b", { style: "font-size:13px" }, "4K"), el("span", { style: "font-size:10px" }, this.T("k4.btn")))),
-        el("div", { class: "csd-k4" }, el("span", { style: "flex:1" }, this.T("res.4k.how")), el("div", { class: "csd-seg" }, ...ups))),
+        rhShell() ? null : el("div", { class: "csd-k4" }, el("span", { style: "flex:1" }, this.T("res.4k.how")), el("div", { class: "csd-seg" }, ...ups))),
       this.refsSection());
   }
 
@@ -949,7 +951,9 @@ class Panel {
       el("div", {}, el("div", { class: "csd-h" }, this.T("set.models")),
         this.modelRow("uc"), this.modelRow("turbo"),
         el("div", { style: "font-size:10.5px;color:var(--mut);padding:3px 0" }, this.T(m.gguf ? "set.model.gguf" : "set.model.nogguf")),
-        row(this.T("set.vae"), m.vae ? "qwen_image_2.1_vae" : this.T("tier.missing"), !!m.vae)),
+        row(this.T("set.vae"), m.vae ? "qwen_image_2.1_vae" : this.T("tier.missing"), !!m.vae),
+        // the hair + face cut model of the pose and side cells, red when missing (user 2026-12-06 21:16)
+        row(this.T("set.facecut"), m.faceCut ? "segformer_b2_clothes" : `${this.T("tier.missing")} · https://huggingface.co/mattmdjaga/segformer_b2_clothes → models/segformer_b2_clothes`, !!m.faceCut)),
       el("div", {}, el("div", { class: "csd-h" }, this.T("set.clip")),
         clips.length ? el("div", { class: "csd-chips" }, ...clips.map((c) => el("button", { class: (s.models?.clip || m.clipUsed || "").endsWith(c) ? "on" : "",
           onclick: () => this.set({ models: { ...(s.models || {}), clip: c } }) }, c))) : el("div", { style: "font-size:11px;color:#ffb0b0" }, this.T("tier.missing"))),
@@ -1005,7 +1009,9 @@ class Panel {
     const list = (s.loras || m.defaultLoras || []).map((l) => ({ ...l, tiers: [...(l.tiers || [])] }));
     const files = m.loraFiles || [];
     const save = () => this.set({ loras: list });
-    const have = (f) => files.some((x) => x.split(/[\\/]/).pop().toLowerCase() === String(f).split(/[\\/]/).pop().toLowerCase());
+    const base = (f) => String(f).split(/[\\/]/).pop().toLowerCase();
+    // a LoRA is there under its name or another name it is known under (the body swap LoRA)
+    const have = (f) => [f, ...((m.loraAliases || {})[String(f).split(/[\\/]/).pop()] || [])].some((n) => files.some((x) => base(x) === base(n)));
     const rows = list.map((l, i) => {
       const sel = !files.length ? el("button", { style: "flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px",
         title: `${l.file}\n${this.T(rhShell() ? "set.lora.pick.rh" : "set.lora.pick.typed")}`,
@@ -1017,6 +1023,8 @@ class Panel {
           el("input", { type: "checkbox", checked: l.on !== false, "aria-label": this.T("set.lora.on"), onchange: (e) => { list[i].on = e.target.checked; save(); } }),
           sel,
           el("button", { title: this.T("wr.delete"), "aria-label": this.T("wr.delete"), onclick: () => { list.splice(i, 1); save(); } }, "×")),
+        // the pose-cell LoRAs (user 2026-12-06 21:20): used only on the pose and side cells changed from the first one
+        l.cells === "pose" ? el("div", { style: "font-size:10.5px;color:var(--mut)" }, this.T("set.lora.posecells")) : null,
         el("div", { style: "display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mut)" },
           this.T("set.lora.strength"),
           el("input", { class: "csd-in", type: "number", step: "0.05", min: "-10", max: "10", value: String(l.strength ?? 1), style: "width:70px",
@@ -1027,8 +1035,8 @@ class Panel {
             this.T(`speed.${sp.id}`)))));
     });
     return el("div", { style: "display:flex;flex-direction:column;gap:6px" },
-      el("div", { class: "csd-h", style: "margin:0" }, el("span", { class: "grow" }, this.T("set.loras")),
-        el("button", { style: "padding:2px 8px;font-size:10.5px", onclick: () => this.set({ loras: (m.defaultLoras || []).map((l) => ({ ...l, tiers: [...l.tiers] })) }) }, this.T("set.lora.reset"))),
+      // the Defaults button is hidden (user 2026-12-06 21:20)
+      el("div", { class: "csd-h", style: "margin:0" }, el("span", { class: "grow" }, this.T("set.loras"))),
       ...rows,
       el("button", { disabled: list.length >= 12, onclick: async () => {
         const f = files.length ? files[0] : await pickLora("", (k) => this.T(k));

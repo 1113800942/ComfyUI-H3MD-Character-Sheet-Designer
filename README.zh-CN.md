@@ -51,7 +51,7 @@ Copyright (C) 2026 YJ · 许可证：AGPL-3.0-or-later（见[许可证](#许可�
    - **comfyui_controlnet_aux**（DWPose）—— 先画全身再切的版式要用，必装。
    - **TE-Speed-VOSR2** —— 细节处理和放大切图；4K 选 SeedVR2 时还要 **TE-Speed-SeedVR2**。
    - 可选：**ComfyUI-KJNodes**（Sage 加速）、**ComfyUI-MiniMaxH3Mod**（导出 RefMod）、**ComfyUI-PoseAtlas**（更多姿势和服饰）。
-3. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.1.0.json` 拖进去。
+3. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.13.json` 拖进去。
 
 ## 模型
 
@@ -65,8 +65,9 @@ Copyright (C) 2026 YJ · 许可证：AGPL-3.0-or-later（见[许可证](#许可�
 | `qwen2-1-detailer-v1-elusarcas.safetensors`（0.6） | `loras` | 默认 LoRA |
 | `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors`（−2） | `loras` | 默认 LoRA |
 | `qwen-image-2.1-uncensored-lora.safetensors`（[Qwen-Image-2.1-Uncensored-GGUF](https://huggingface.co/karljsamuel/Qwen-Image-2.1-Uncensored-GGUF)） | `loras` | 8 步默认 LoRA（1.0） |
-| `bfs_body_swap_v1.0_qwen_2.1.safetensors`（[BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap)） | `loras` | 从第 1 格改出的姿势格（1.0，插件自动加载） |
-| `Qwen2.1_Anime_consistency.safetensors`（[Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs)） | `loras` | 从第 1 格改出的姿势格（1.0，插件自动加载） |
+| `bfs_body_swap_v1.0_qwen_2.1.safetensors`（[BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap)，MIT） | `loras` | 设置的 LoRA 列表里，只用在姿势格和侧面格（1.0）；缺了不让运行 |
+| `Qwen2.1_Anime_consistency.safetensors`（[Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs)，Apache-2.0） | `loras` | 设置的 LoRA 列表里，只用在姿势格和侧面格（1.0）；缺了就跳过 |
+| [segformer_b2_clothes](https://huggingface.co/mattmdjaga/segformer_b2_clothes) 的 `config.json`、`model.safetensors`（NVIDIA Source Code License） | `segformer_b2_clothes` | 姿势格和侧面格抠头发+脸；缺了不让运行 |
 | `qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf`、`pe_t2i_heretic-Q4_K_M.gguf`、`pe_i2i_heretic.mmproj-bf16.gguf` | 照 ComfyUI-Prompt-Enhancer 的要求 | 提示词增强器 |
 
 缺哪个文件，运行报告里会写出名字；LoRA 列表可以在设置页里改。

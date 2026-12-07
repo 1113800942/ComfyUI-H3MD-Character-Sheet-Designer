@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13 - 2026-12-06
+- Pose and side cells changed from the first cell: the face picture cut to hair + face is added as the last picture,
+  with "图N只提供长相：五官、脸型、发型、发色和肤色, 全身皮肤为真实皮肤质感，所有裸露皮肤的肤色与图N一致".
+  A pose dropped on any cell (the back view too) makes it a pose cell.
+- The body swap and Anime_consistency LoRAs are rows of the LoRA list (on, 1.0, pose and side cells only).
+  A missing body swap LoRA stops the run; a missing consistency LoRA is skipped and named in the report.
+- The hair + face cut needs the SegFormer clothes model in models/segformer_b2_clothes (a missing model stops the run).
+- The LoRA list's Defaults button is hidden. Example workflows are named by the version.
+
 ## 0.12 - 2026-12-06
 - Pose cells: a first cell with a pose is drawn with the pose mannequin as the canvas (picture 1), the character
   giving only the looks, the head / chest-back / camera written out, and the background picture shown from the

@@ -56,7 +56,7 @@ Copyright (C) 2026 YJ · License: AGPL-3.0-or-later (see [License](#license))
    - **comfyui_controlnet_aux** (DWPose) — required for the layouts that are cut from whole bodies.
    - **TE-Speed-VOSR2** — the detail pass and enlarging cuts; **TE-Speed-SeedVR2** only if you pick SeedVR2 for 4K.
    - Optional: **ComfyUI-KJNodes** (Sage attention), **ComfyUI-MiniMaxH3Mod** (RefMod export), **ComfyUI-PoseAtlas** (more poses and outfits).
-3. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.1.0.json` into it.
+3. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.13.json` into it.
 
 ## Models
 
@@ -70,8 +70,9 @@ Copyright (C) 2026 YJ · License: AGPL-3.0-or-later (see [License](#license))
 | `qwen2-1-detailer-v1-elusarcas.safetensors` (0.6) | `loras` | default LoRA |
 | `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors` (−2) | `loras` | default LoRA |
 | `qwen-image-2.1-uncensored-lora.safetensors` ([Qwen-Image-2.1-Uncensored-GGUF](https://huggingface.co/karljsamuel/Qwen-Image-2.1-Uncensored-GGUF)) | `loras` | default LoRA at 8 steps (1.0) |
-| `bfs_body_swap_v1.0_qwen_2.1.safetensors` ([BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap)) | `loras` | pose cells changed from the first cell (1.0, loaded by the node) |
-| `Qwen2.1_Anime_consistency.safetensors` ([Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs)) | `loras` | pose cells changed from the first cell (1.0, loaded by the node) |
+| `bfs_body_swap_v1.0_qwen_2.1.safetensors` ([BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap), MIT) | `loras` | in the LoRA list, pose and side cells only (1.0); a missing file stops the run |
+| `Qwen2.1_Anime_consistency.safetensors` ([Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs), Apache-2.0) | `loras` | in the LoRA list, pose and side cells only (1.0); a missing file is skipped |
+| `config.json`, `model.safetensors` of [segformer_b2_clothes](https://huggingface.co/mattmdjaga/segformer_b2_clothes) (NVIDIA Source Code License) | `segformer_b2_clothes` | hair + face cut for the pose and side cells; a missing model stops the run |
 | `qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf`, `pe_t2i_heretic-Q4_K_M.gguf`, `pe_i2i_heretic.mmproj-bf16.gguf` | as ComfyUI-Prompt-Enhancer asks | prompt enhancer |
 
 Missing files are named in the run's report; the LoRA list can be changed on the Settings page.

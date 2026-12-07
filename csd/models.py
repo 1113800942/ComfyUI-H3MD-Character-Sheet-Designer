@@ -38,6 +38,20 @@ def _find(kind: str, wanted: str | None) -> str | None:
     return None
 
 
+def _face_cut_ok() -> bool:
+    from . import imaging as IM   # here: imaging is not needed for the rest of this module
+    return IM.face_cut_dir() is not None
+
+
+def find_lora(wanted: str | None) -> str | None:
+    """A LoRA by its name, or by another name it is known under (S.LORA_ALIASES: the body swap LoRA)."""
+    for n in [wanted] + list(S.LORA_ALIASES.get(os.path.basename(str(wanted or "").replace("\\", "/")), [])):
+        hit = _find("loras", n)
+        if hit:
+            return hit
+    return None
+
+
 def _find_any(kinds: list[str], wanted: str | None) -> str | None:
     for k in kinds:
         hit = _find(k, wanted)
@@ -72,7 +86,7 @@ def resolve(spec_models: dict[str, str] | None = None, loras: list[dict] | None 
         if clip:
             break
     vae = _find("vae", over.get("vae") or S.VAE)
-    loras = [dict(l, found=_find("loras", l["file"])) for l in (S.DEFAULT_LORAS if loras is None else loras)]
+    loras = [dict(l, found=find_lora(l["file"])) for l in (S.default_loras() if loras is None else loras)]
     return {"tiers": tiers, "clip": clip, "vae": vae, "loras": loras,
             "clip_wanted": S.TEXT_ENCODERS[0], "vae_wanted": S.VAE}
 
@@ -103,7 +117,9 @@ def status_for_panel() -> dict[str, Any]:
         "loras": [{"file": l["file"], "found": bool(l["found"])} for l in r["loras"]],
         "loraFiles": _list("loras"),
         "stepLoras": {sid: t["step_lora"] for sid, t in S.SPEEDS.items() if t.get("step_lora")},
-        "defaultLoras": S.DEFAULT_LORAS,
+        "defaultLoras": S.default_loras(),
+        "loraAliases": S.LORA_ALIASES,
+        "faceCut": _face_cut_ok(),
         "upscalers": {k: node_available(v) for k, v in S.UPSCALER_NODES.items()},
         "refmod": node_available([S.REFMOD_NODE]) and h3_video_vae() is not None,
         "h3vae": h3_video_vae(),

@@ -776,6 +776,70 @@ class CSDRGB:
         return (image[..., :3].contiguous(),)
 
 
+# the hair + face cut of the face picture (user 2026-12-06 20:40 / 21:25): the SegFormer B2 clothes model
+# (mattmdjaga/segformer_b2_clothes, NVIDIA non-commercial licence - not shipped, the user downloads it like a LoRA)
+FACE_CUT_DIRS = ("segformer_b2_clothes", "RMBG/segformer_clothes")   # under models/; the second = ComfyUI-RMBG's copy
+FACE_CUT_LINK = "https://huggingface.co/mattmdjaga/segformer_b2_clothes"
+FACE_CUT_FILES = ("config.json", "model.safetensors")
+_FACE_CUT = {}
+
+
+def face_cut_dir() -> str | None:
+    """The folder of the SegFormer clothes model under models/, or None when it is not there."""
+    try:
+        import folder_paths
+        base = folder_paths.models_dir
+    except Exception:
+        return None
+    for d in FACE_CUT_DIRS:
+        p = os.path.join(base, *d.split("/"))
+        if all(os.path.isfile(os.path.join(p, f)) for f in FACE_CUT_FILES):
+            return p
+    return None
+
+
+class CSDFaceCut:
+    """The face picture cut to hair + face (labels Hair 2, Face 11), on white - the steps of the cut tested on
+    2026-12-06 20:40: picture resized to 1024 x 1024, ImageNet normalised, labels scaled back to the picture size."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"image": ("IMAGE",)}}
+
+    RETURN_TYPES = ("IMAGE",)
+    FUNCTION = "run"
+    CATEGORY = INTERNAL
+
+    def run(self, image):
+        import torch
+        import torch.nn.functional as F
+        d = face_cut_dir()
+        if d is None:
+            raise RuntimeError(f"{TAG} The hair + face cut needs the SegFormer clothes model: download config.json "
+                               f"and model.safetensors from {FACE_CUT_LINK} into models/segformer_b2_clothes/")
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        if _FACE_CUT.get("dir") != d:
+            from transformers import AutoModelForSemanticSegmentation
+            m = AutoModelForSemanticSegmentation.from_pretrained(d).eval().to(dev)
+            _FACE_CUT.clear()
+            _FACE_CUT.update(dir=d, model=m)
+        model = _FACE_CUT["model"].to(dev)
+        out = []
+        for img in image[..., :3]:
+            h, w = img.shape[0], img.shape[1]
+            x = img.permute(2, 0, 1).unsqueeze(0).float()
+            x = F.interpolate(x, size=(1024, 1024), mode="bilinear", align_corners=False, antialias=True)
+            mean = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
+            std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
+            with torch.no_grad():
+                logits = model(pixel_values=((x - mean) / std).to(dev)).logits.float().cpu()
+            seg = F.interpolate(logits, size=(h, w), mode="bilinear", align_corners=False).argmax(dim=1)[0]
+            keep = ((seg == 2) | (seg == 11)).unsqueeze(-1).float()
+            out.append(img * keep + (1.0 - keep))
+        model.to("cpu")   # off the graphics card again
+        return (torch.stack(out).contiguous(),)
+
+
 def grid_score(p: Image.Image, layout: S.Layout) -> float:
     """How badly the panels of a stage-A grid miss their places: along every expected divider, the lowest brightness
     spread within +-1% of it. A real gutter is flat (about 1); a figure drawn across the line gives 20-30
@@ -854,10 +918,10 @@ class CSDNote:
 
 NODE_CLASS_MAPPINGS = {"CSDCellCrop": CSDCellCrop, "CSDAssemble": CSDAssemble, "CSDLoadRunImage": CSDLoadRunImage,
                        "CSDLoadLibraryImage": CSDLoadLibraryImage,
-                       "CSDExpression": CSDExpression, "CSDNote": CSDNote, "CSDRGB": CSDRGB, "CSDGridCheck": CSDGridCheck,
+                       "CSDExpression": CSDExpression, "CSDNote": CSDNote, "CSDRGB": CSDRGB, "CSDFaceCut": CSDFaceCut, "CSDGridCheck": CSDGridCheck,
                        "CSDFrame": CSDFrame, "CSDCropFraming": CSDCropFraming}
 NODE_DISPLAY_NAME_MAPPINGS = {"CSDCellCrop": "CSD Cell Crop (internal)", "CSDAssemble": "CSD Assemble (internal)",
                               "CSDLoadRunImage": "CSD Load Run Image (internal)",
                               "CSDLoadLibraryImage": "CSD Load Library Image (internal)",
-                              "CSDExpression": "CSD Expression (internal)", "CSDNote": "CSD Note (internal)", "CSDRGB": "CSD RGB (internal)", "CSDGridCheck": "CSD Grid Check (internal)",
+                              "CSDExpression": "CSD Expression (internal)", "CSDNote": "CSD Note (internal)", "CSDRGB": "CSD RGB (internal)", "CSDFaceCut": "CSD Face Cut (internal)", "CSDGridCheck": "CSD Grid Check (internal)",
                               "CSDFrame": "CSD Frame (internal)", "CSDCropFraming": "CSD Crop Framing (internal)"}

@@ -21,7 +21,7 @@ CATEGORY = "MiniMax H3/H3MD/Character Sheet"
 
 def _tier_loras(found: dict, speed: str) -> list[dict]:
     """The Settings LoRAs that apply at this speed and are installed."""
-    return [l for l in found["loras"] if l["on"] and speed in l["tiers"] and l["found"]]
+    return [l for l in found["loras"] if l["on"] and speed in l["tiers"] and l["found"] and l.get("cells") != "pose"]
 
 
 def build_report(spec: S.SheetSpec, warnings: list[str], found: dict[str, Any]) -> str:
@@ -36,7 +36,7 @@ def build_report(spec: S.SheetSpec, warnings: list[str], found: dict[str, Any]) 
              "LoRAs: " + (", ".join(f"{os.path.basename(l['found'])}@{l['strength']}" for l in _tier_loras(found, spec.speed))
                           or "none at this speed")
              + "".join(f" · {l['file']} not found, skipped" for l in found["loras"]
-                       if l["on"] and spec.speed in l["tiers"] and not l["found"]),
+                       if l["on"] and spec.speed in l["tiers"] and not l["found"] and l.get("cells") != "pose"),
              f"References: {sum(1 for r in spec.refs if r['enabled'])} · wardrobe items: {len(spec.wardrobe)}"
              + (f" · prop: {spec.prop.get('name', '?')}" if spec.prop else "")]
     for wmsg in warnings:
@@ -93,21 +93,35 @@ PE_LOADER_SETTINGS = {"T2I GGUF": "qwenimage-pe/pe_t2i_heretic-Q4_K_M.gguf", "I2
                       "Context Length": "16384", "System Prompt File": "", "Thinking": True,
                       "Unload Model After Generation": True, "Plan Tokens": -1}
 SWAP_LORAS = ("bfs_body_swap_v1.0_qwen_2.1.safetensors", "Qwen_2.1 bfs_body_swap_v1.0.safetensors")
+# RunningHub lists no LoRAs and loads the name it is given: its library name for the body-swap LoRA (2026-12-06 11:45)
+RH_SWAP_LORA = "bfs_body_swap_v1.0_qwen_2.1_3252381.safetensors"
 SWAP_REF_MP = 0.59
-# pose cells changed from the first one (user 2026-12-06 04:03 / 04:33 / 04:38): these two LoRAs, no fixed trigger words
-POSE_CELL_LORAS = (SWAP_LORAS, ("Qwen2.1_Anime_consistency.safetensors",))
+# the cells changed from the first one that get one more picture = the face picture cut to hair + face (user
+# 2026-12-06 21:16-21:20): pose cells and the side views; the back view does not (no face is seen)
+FACE_CUT_VIEWS = ("full_profile_left", "full_45_right", "head_45_right", "head_45_left", "head_profile_left")
 
 
-def _pose_cell_loras() -> tuple[list[str], list[str]]:
-    """(found file names, missing names) of the two pose-cell LoRAs; a missing one is skipped and named in the report."""
+def _lora_link(name: str) -> str:
+    """Where a pose-cell LoRA is downloaded, found under any of its names (ours, RunningHub's, the user's alias)."""
+    for k, v in S.POSE_LORA_LINKS.items():
+        if name in (k, S.rh_name(k)) or name in S.LORA_ALIASES.get(k, []):
+            return v
+    return ""
+
+
+def _pose_loras(found: dict, speed: str) -> tuple[list[tuple[str, float]], list[str]]:
+    """The pose-cell LoRA rows of Settings (cells == "pose") ticked for this speed: ([(file, strength)] found,
+    [names] not found). Shown and switched in the LoRA list (user 2026-12-06 21:14-21:20)."""
     got, miss = [], []
-    for names in POSE_CELL_LORAS:
-        f = next((M._find("loras", n) for n in names if M._find("loras", n)), None)
-        (got.append(f) if f else miss.append(names[-1]))
+    for l in found["loras"]:
+        if l.get("cells") == "pose" and l["on"] and speed in l["tiers"]:
+            (got.append((l["found"], float(l["strength"]))) if l["found"] else miss.append(os.path.basename(l["file"])))
     return got, miss
 
 
 def _swap_lora() -> str | None:
+    if S.on_cloud():
+        return RH_SWAP_LORA
     for name in SWAP_LORAS:
         f = M._find("loras", name)
         if f:
@@ -225,8 +239,8 @@ def _model_tail(g, m, found_tier: dict, loras: list[dict], swap: str | None = No
     """trunk -> (body swap) -> (pose-cell LoRAs) -> speed LoRA -> Settings LoRAs."""
     if swap:   # the body-swap LoRA, in front of the speed LoRA (the order of the tests of 2026-12-04)
         m = g.node("LoraLoaderModelOnly", model=m, lora_name=swap, strength_model=1.0).out(0)
-    for name in extra:   # pose cells changed from the first one: body swap + consistency, 1.0 each (user 2026-12-06 04:03)
-        m = g.node("LoraLoaderModelOnly", model=m, lora_name=name, strength_model=1.0).out(0)
+    for name, st in extra:   # cells changed from the first one: the pose-cell LoRA rows of Settings (user 2026-12-06 21:20)
+        m = g.node("LoraLoaderModelOnly", model=m, lora_name=name, strength_model=st).out(0)
     if found_tier.get("step_lora"):
         m = g.node("LoraLoaderModelOnly", model=m, lora_name=found_tier["step_lora"], strength_model=1.0).out(0)
     for l in loras:
@@ -404,11 +418,8 @@ class H3MDCharacterSheetDesigner:
         if spec.export_refmod and not (M.node_available([S.REFMOD_NODE]) and M.h3_video_vae()):
             raise RuntimeError(f"{TAG} RefMod export needs ComfyUI-MiniMaxH3Mod and the MiniMax H3 video VAE in "
                                f"models/vae; or turn the export off.")
-        pose_loras, pose_loras_missing = _pose_cell_loras()
-        report = build_report(spec, warnings, found) + ("\nLoRA trigger words: on" if spec.active_trigger else "") \
-            + (("\nPose cells changed from the first: " + (", ".join(os.path.basename(x) + " @1.0" for x in pose_loras) or "no extra LoRA")
-                + "".join(f" · {x} not found, skipped" for x in pose_loras_missing))
-               if any((c or {}).get("pose") for c in spec.cells.values()) else "")
+        pose_loras, pose_loras_missing = _pose_loras(found, spec.speed)
+        report = build_report(spec, warnings, found) + ("\nLoRA trigger words: on" if spec.active_trigger else "")
         if missing:
             raise RuntimeError(f"{TAG} Missing model files: {', '.join(missing)}. "
                                f"See the Help page in the panel for where each one goes.\n\n{report}")
@@ -480,8 +491,34 @@ class H3MDCharacterSheetDesigner:
                 if p[1][0] != first and (shared or L.cells[p[1][0]].view in derive_views)]
         cut_only = sorted(crop_only(L))   # cut from the base, not drawn (the bust of Hero + 4)
         base_i = first if (body or cut_only) else None
-        # a redraw: that cell; a redraw of the first cell also redraws every cell changed from it (user 06:47)
+        # cells changed from the first one that are pose cells or side views: they take the pose-cell LoRAs and the
+        # face picture cut to hair + face (user 2026-12-06 21:16-21:20); a missing file stops the run, in red
+        face_ref = next((r for r in refs if r["role"] == "face"), None)
+        cut_cells = [i for i in body if L.cells[i].view in FACE_CUT_VIEWS
+                     # a pose dropped on any cell (the back view too) overrides its view (user 2026-12-06 21:36)
+                     or (L.cells[i].view in S.POSE_VIEWS and (spec.cells.get(L.cells[i].id) or {}).get("pose"))]
+        face_cut = None   # built once, when the first such cell is drawn
+        # a redraw: only the cells drawn again need the files (review 2026-12-06)
         todo = ({redo["index"]} | (set(body) | set(cut_only) if redo["index"] == base_i else set())) if redo else set()
+        need_cut = [i for i in cut_cells if not redo or i in todo]
+        if cut_cells:   # which pose-cell LoRAs those cells take; a missing one other than body swap is skipped (21:34)
+            report += ("\nPose / side cells changed from the first: "
+                       + (", ".join(f"{os.path.basename(x)} @{st:g}" for x, st in pose_loras) or "no pose-cell LoRA")
+                       + "".join(f" · {x} not found, skipped" for x in pose_loras_missing if "bfs_body_swap" not in x.lower()))
+        # only the body swap LoRA stops the run (user 2026-12-06 21:34: without it the person is not changed); any
+        # other missing pose-cell LoRA is skipped and named in the report
+        swap_missing = [x for x in pose_loras_missing if "bfs_body_swap" in x.lower()]
+        if need_cut and swap_missing:
+            raise RuntimeError(f"{TAG} Missing LoRA: " + "; ".join(
+                f"{x} - download {_lora_link(x)} and put it in models/loras" for x in swap_missing)
+                + ". The pose and side cells need it."
+                + f"\n\n{report}")
+        if need_cut and face_ref is not None and IM.face_cut_dir() is None:
+            raise RuntimeError(f"{TAG} Missing model: the pose and side cells cut the face picture to hair + face with "
+                               f"the SegFormer clothes model - download config.json and model.safetensors "
+                               f"from {IM.FACE_CUT_LINK} into models/segformer_b2_clothes/"
+                               f"\n\n{report}")
+        # a redraw: that cell; a redraw of the first cell also redraws every cell changed from it (user 06:47)
         if redo and L.special_base:   # a close-up board is drawn again as a whole (its cells share the base)
             todo = set(range(len(L.cells)))
         cropping = any(S.cell_crop(L, c.view) for c in L.cells) or bool(L.special_base)
@@ -645,6 +682,15 @@ class H3MDCharacterSheetDesigner:
             else:
                 request = P.cell_request(draw_view, pics, words=words, extra=(spec.extra_prompt or "").strip(),
                                          frame=frame_n)
+            # a pose cell or a side view changed from the first one: + the face picture cut to hair + face, last
+            # picture, and the user's sentence about it (2026-12-06 21:03-21:20)
+            lora_cell = derived and i in cut_cells
+            if lora_cell and face_ref is not None:
+                if face_cut is None:
+                    face_cut = g.node("CSDFaceCut", image=by_ref[id(face_ref)]).out(0)
+                pics.append({"role": "face_cut", "file": face_ref.get("file") or face_ref.get("lib_id") or face_ref.get("link")})
+                imgs.append(face_cut)
+                request += P.FACE_CUT_ZH.format(n=len(pics))
             requests.append((i, request))
             # what the enhancer is given (the request and its pictures): a redraw with the same key reuses the saved
             # enhanced prompt and only draws with a new seed (user 2026-12-05 02:48)
@@ -668,7 +714,7 @@ class H3MDCharacterSheetDesigner:
                                           "pe_model": pe_model},
                               **{f"Image {j}": n for j, n in enumerate(imgs, start=1)}).out(0)
             prompts[f"prompt_{i + 1}"] = text
-            swap_cell = derived and pics[-1]["role"] == "pose"   # user 2026-12-06 04:33: body swap + consistency LoRAs
+            swap_cell = lora_cell   # the pose-cell LoRAs of Settings: pose and side cells (user 2026-12-06 21:20)
             if swap_cell and pose_model is None:
                 pose_model = _finish(g, tier, _model_chain(g, tier, ftier, _tier_loras(found, spec.speed), extra=pose_loras, trunk=trunk))
             # pose cells take the fixed trigger words too: the right column looked clearly more real (user 2026-12-06 05:03)
