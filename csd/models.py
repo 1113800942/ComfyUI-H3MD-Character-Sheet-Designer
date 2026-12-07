@@ -79,7 +79,7 @@ def resolve(spec_models: dict[str, str] | None = None, loras: list[dict] | None 
         ok = unet is not None and (t.get("step_lora") is None or lora is not None)
         tiers[sid] = {"unet": unet, "step_lora": lora, "ok": ok,
                       "missing": [n for n, f in ((over.get(f"unet_{slot}") or t["unet"], unet),
-                                                 (t.get("step_lora"), lora)) if n and not f]}
+                                                 (over.get(f"step_lora_{sid}") or t.get("step_lora"), lora)) if n and not f]}
     clip = None
     for name in ([over["clip"]] if over.get("clip") else []) + S.TEXT_ENCODERS:
         clip = _find_any(["text_encoders", "clip"], name)
@@ -88,7 +88,7 @@ def resolve(spec_models: dict[str, str] | None = None, loras: list[dict] | None 
     vae = _find("vae", over.get("vae") or S.VAE)
     loras = [dict(l, found=find_lora(l["file"])) for l in (S.default_loras() if loras is None else loras)]
     return {"tiers": tiers, "clip": clip, "vae": vae, "loras": loras,
-            "clip_wanted": S.TEXT_ENCODERS[0], "vae_wanted": S.VAE}
+            "clip_wanted": over.get("clip") or S.TEXT_ENCODERS[0], "vae_wanted": over.get("vae") or S.VAE}
 
 
 def node_available(names: list[str]) -> bool:

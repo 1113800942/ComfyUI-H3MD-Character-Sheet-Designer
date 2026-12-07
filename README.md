@@ -56,7 +56,7 @@ Copyright (C) 2026 YJ · License: AGPL-3.0-or-later (see [License](#license))
    - **comfyui_controlnet_aux** (DWPose) — required for the layouts that are cut from whole bodies.
    - **TE-Speed-VOSR2** — the detail pass and enlarging cuts; **TE-Speed-SeedVR2** only if you pick SeedVR2 for 4K.
    - Optional: **ComfyUI-KJNodes** (Sage attention), **ComfyUI-MiniMaxH3Mod** (RefMod export), **ComfyUI-PoseAtlas** (more poses and outfits).
-3. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.13.json` into it.
+3. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.14.json` into it.
 
 ## Models
 

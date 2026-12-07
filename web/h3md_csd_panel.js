@@ -358,14 +358,12 @@ class Panel {
 
   header() {
     const s = this.state;
-    const tiers = this.meta.speeds.map((sp) => {
-      const ok = this.models?.tiers?.[sp.id]?.ok !== false;
-      return el("button", {
-        class: s.speed === sp.id ? "on" : "", disabled: !ok,
-        title: ok ? "" : `${this.T("tier.missing")}: ${(this.models.tiers[sp.id].missing || []).join(", ")}`,
+    // every speed can always be picked: the check of the default models greyed out speeds that the user's own picked
+    // models serve; a missing file is reported when Run is pressed (user 2026-12-07 09:41)
+    const tiers = this.meta.speeds.map((sp) => el("button", {
+        class: s.speed === sp.id ? "on" : "",
         onclick: () => this.set({ speed: sp.id }),
-      }, el("b", {}, this.T(`speed.${sp.id}`)), el("small", {}, ok ? this.T(`speed.${sp.id}.sub`) : this.T("tier.missing")));
-    });
+      }, el("b", {}, this.T(`speed.${sp.id}`)), el("small", {}, this.T(`speed.${sp.id}.sub`))));
     const langBtn = (code, label) => el("button", {
       class: this.lang === code ? "on" : "",
       onclick: async () => { try { localStorage.setItem(LS_LANG, code); } catch { /* ignore */ } await this.load(); },
@@ -1247,13 +1245,8 @@ class Panel {
   }
 
   footer() {
-    const m = this.models;
-    const tierOk = m?.tiers?.[this.state.speed]?.ok !== false;
-    const ok = m && tierOk && m.clip && m.vae;
-    const chip = el("div", { class: "csd-ok", style: ok
-      ? "color:#c9f3df;background:rgba(155,231,196,.12);border:1px solid rgba(155,231,196,.4)"
-      : "color:#ffd0d0;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.45)" },
-      this.T(ok ? "status.models_ok" : "status.models_missing"));
+    // no model check in the panel (user 2026-12-07 09:41 / 09:43): it knew only our default file names, so it blocked
+    // users' own models; Run reports any missing file itself
     const s = this.state;
     const note = this.busy || this.flash || (this.layout().adult ? this.T("adult.note") : this.T("status.ready"));
     const fixed = el("button", { class: "csd-toggle", "aria-pressed": String(!!s.seedFixed), title: this.T("seed.fixed.tip"),
@@ -1262,8 +1255,8 @@ class Panel {
       this.T("seed.fixed"));
     const seedIn = s.seedFixed ? el("input", { class: "csd-in", value: String(s.seed), style: "width:150px", "aria-label": this.T("seed"),
       onchange: (e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v > 0) { s.seed = Math.floor(v); this.write(); } } }) : null;
-    return el("div", { class: "csd-foot" }, chip, el("div", { style: "flex:1;font-size:11px;color:var(--mut)" }, note), fixed, seedIn,
-      el("button", { class: "csd-run", disabled: !ok || !s.refs.length, title: s.refs.length ? "" : this.T("ref.need"), onclick: () => this.run() }, this.T("btn.run")));
+    return el("div", { class: "csd-foot" }, el("div", { style: "flex:1;font-size:11px;color:var(--mut)" }, note), fixed, seedIn,
+      el("button", { class: "csd-run", disabled: !s.refs.length, title: s.refs.length ? "" : this.T("ref.need"), onclick: () => this.run() }, this.T("btn.run")));
   }
 }
 

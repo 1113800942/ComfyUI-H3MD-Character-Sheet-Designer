@@ -51,7 +51,7 @@ Copyright (C) 2026 YJ · 许可证：AGPL-3.0-or-later（见[许可证](#许可�
    - **comfyui_controlnet_aux**（DWPose）—— 先画全身再切的版式要用，必装。
    - **TE-Speed-VOSR2** —— 细节处理和放大切图；4K 选 SeedVR2 时还要 **TE-Speed-SeedVR2**。
    - 可选：**ComfyUI-KJNodes**（Sage 加速）、**ComfyUI-MiniMaxH3Mod**（导出 RefMod）、**ComfyUI-PoseAtlas**（更多姿势和服饰）。
-3. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.13.json` 拖进去。
+3. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.14.json` 拖进去。
 
 ## 模型
 

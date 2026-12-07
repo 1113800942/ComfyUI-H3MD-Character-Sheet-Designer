@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14 - 2026-12-07
+- The panel no longer checks models: the 2 / 8 / 25 speeds and Run can always be pressed (they were greyed out when
+  users picked their own base models); a missing file is reported by the run itself, with the file the user picked.
+
 ## 0.13 - 2026-12-06
 - Pose and side cells changed from the first cell: the face picture cut to hair + face is added as the last picture,
   with "图N只提供长相：五官、脸型、发型、发色和肤色, 全身皮肤为真实皮肤质感，所有裸露皮肤的肤色与图N一致".
