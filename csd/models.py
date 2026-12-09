@@ -75,7 +75,7 @@ def resolve(spec_models: dict[str, str] | None = None, loras: list[dict] | None 
     for sid, t in S.SPEEDS.items():
         slot = S.TIER_SLOT[sid]
         unet = _find_any(UNET_KINDS, over.get(f"unet_{slot}") or t["unet"])
-        lora = _find("loras", over.get(f"step_lora_{sid}") or t["step_lora"]) if t.get("step_lora") else None
+        lora = find_lora(over.get(f"step_lora_{sid}") or t["step_lora"]) if t.get("step_lora") else None
         ok = unet is not None and (t.get("step_lora") is None or lora is not None)
         tiers[sid] = {"unet": unet, "step_lora": lora, "ok": ok,
                       "missing": [n for n, f in ((over.get(f"unet_{slot}") or t["unet"], unet),
@@ -99,6 +99,20 @@ def node_available(names: list[str]) -> bool:
         return False
 
 
+def seedvr2_file(part: str) -> str:
+    """The SeedVR2 model ("dit") or VAE ("vae") file for ComfyUI's own SeedVR2 nodes (Comfy-Org/SeedVR2 names)."""
+    name = S.SEEDVR2_FILES[part]
+    hit = _find_any(UNET_KINDS if part == "dit" else ["vae"], name)
+    if hit is None:
+        raise RuntimeError(f"{S.TAG_HINT} 4K with SeedVR2 needs {name} in models/{'diffusion_models' if part == 'dit' else 'vae'} "
+                           f"(Comfy-Org/SeedVR2 on Hugging Face; the Setup page can download it).")
+    return hit
+
+
+def upscaler_ready(kind: str) -> bool:
+    return node_available(S.UPSCALER_NODES[kind]) or node_available(S.TE_UPSCALER_NODES[kind])
+
+
 def h3_video_vae() -> str | None:
     """The MiniMax H3 video VAE for RefMod export (bf16 preferred over the int8 one)."""
     c = [n for n in _list("vae") if "h3" in n.lower() and "video" in n.lower() and "vae" in n.lower()]
@@ -120,7 +134,7 @@ def status_for_panel() -> dict[str, Any]:
         "defaultLoras": S.default_loras(),
         "loraAliases": S.LORA_ALIASES,
         "faceCut": _face_cut_ok(),
-        "upscalers": {k: node_available(v) for k, v in S.UPSCALER_NODES.items()},
+        "upscalers": {k: upscaler_ready(k) for k in S.UPSCALER_NODES},
         "refmod": node_available([S.REFMOD_NODE]) and h3_video_vae() is not None,
         "h3vae": h3_video_vae(),
         "clipChoices": [n for n in S.TEXT_ENCODERS if _find_any(["text_encoders", "clip"], n)],

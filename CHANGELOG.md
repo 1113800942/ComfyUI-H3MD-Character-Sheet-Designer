@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.15 - 2026-12-08
+- New **Setup** page (🧰 in the top bar): every node pack and model the node uses, installed or missing, with a
+  Download button for each model (Hugging Face, into the right folder, with progress and cancel), an Install button
+  for node packs (through ComfyUI Manager; the Git address and command are shown when the Manager cannot install it)
+  and an Open page link for Civitai files. A red number on the button counts missing required items.
+- New **MODELS_AND_NODES.md**: official file name, download link, folder, size and use of every model, LoRA and node
+  pack, written from the same list the Setup page uses.
+- The detail pass and 4K use the official upscalers: ComfyUI-VOSR2 and ComfyUI's built-in SeedVR2 (0.28 or newer,
+  models from Comfy-Org/SeedVR2).
+- The 2-step LoRA is looked up by its official name, pytorch_lora_weights_v1_5.safetensors (the old longer name
+  still works).
+- The panel keeps a minimum width: a narrow node no longer lets the preview pictures cover the middle column.
+- README: install section rewritten (minimum set / extras, tested platforms; macOS not tested).
+
 ## 0.14 - 2026-12-07
 - The panel no longer checks models: the 2 / 8 / 25 speeds and Run can always be pressed (they were greyed out when
   users picked their own base models); a missing file is reported by the run itself, with the file the user picked.

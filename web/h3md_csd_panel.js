@@ -7,6 +7,8 @@ import { api } from "../../scripts/api.js";
 
 const NODE = "H3MDCharacterSheetDesigner";
 const ROUTE = "/h3md_csd";
+const PANEL_MIN_W = 1340;   // 420 preview + 440 editor + 430 results + borders and padding (0.15 checklist)
+const NODE_MIN_W = PANEL_MIN_W + 40;   // + the DOM widget's margins inside the node (user 2026-12-08: the panel stuck out on the right)
 const LS_LANG = "h3md_csd.lang";
 
 // ------------------------------------------------------------------ helpers
@@ -166,7 +168,16 @@ const CSS = `
 .csd-rail{width:52px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:10px;background:rgba(12,19,25,.35)}
 .csd-rail button{width:36px;height:36px;padding:0;border:none;background:none;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#cfdbe5}
 .csd-rail button.sel{background:rgba(63,111,168,.55);color:var(--mint)}
-.csd-stage{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px;gap:8px}
+.csd-stage{flex:1;min-width:420px;overflow:hidden;display:flex;flex-direction:column;padding:12px;gap:8px}
+.csd-col,.csd-res-col{flex:none}
+.csd-setup .row{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:rgba(12,19,25,.35)}
+.csd-setup .top{display:flex;align-items:center;gap:8px}.csd-setup .top b{flex:1;min-width:0}
+.csd-setup .tag{font-size:10px;border-radius:8px;padding:1px 7px;border:1px solid var(--bd)}
+.csd-setup .ok{color:#9be7c4}.csd-setup .no{color:#ffb0b0}.csd-setup .use{font-size:11px;color:var(--mut)}
+.csd-setup .meta{font-size:10.5px;color:var(--mut);word-break:break-all}
+.csd-setup .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.csd-setup .bar i{display:block;height:100%;background:var(--mint)}
+.csd-setup pre{white-space:pre-wrap;word-break:break-all;background:#0e161c;border-radius:6px;padding:6px;font-size:10.5px;margin:0}
+.csd-badge{background:#e2554f;color:#fff;border-radius:8px;padding:0 6px;font-size:10px;margin-left:4px}
 .csd-paper{flex:1;min-height:0;background:#d9d9dc;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;color:#26262c}
 .csd-grid{flex:1;min-height:0;display:grid;gap:8px}
 .csd-sheetbox>.csd-grid{position:absolute;inset:0}
@@ -311,6 +322,22 @@ class Panel {
     });
     this.widget.serialize = false;
     if (!node.size || node.size[0] < 1480) node.setSize?.([1520, 800]);
+    // the panel never gets narrower than its three columns (0.14: a narrow node let the preview spill over the
+    // middle column - user report 2026-12-08)
+    // clamp on resize, on load from a saved workflow (its stored width comes after this constructor) and now
+    const clamp = () => { if (node.size && node.size[0] < NODE_MIN_W) node.setSize?.([NODE_MIN_W, node.size[1]]); };
+    const prevResize = node.onResize;
+    node.onResize = function (size) {
+      if (size && size[0] < NODE_MIN_W) size[0] = NODE_MIN_W;
+      return prevResize?.apply(this, arguments);
+    };
+    const prevConfigure = node.onConfigure;
+    node.onConfigure = function () {
+      const r = prevConfigure?.apply(this, arguments);
+      clamp();
+      return r;
+    };
+    clamp();
     this.load();
   }
 
@@ -337,6 +364,7 @@ class Panel {
     try {
       const [meta, models, t] = await Promise.all([getJSON("/meta"), getJSON("/models"), getJSON(`/strings?lang=${this.lang}`)]);
       this.meta = meta; this.models = models; this.t = t;
+      this.loadDeps();
     } catch (e) {
       this.error = String(e);
     }
@@ -372,6 +400,9 @@ class Panel {
       el("div", { class: "csd-title" }, "H3MD Character Sheet Designer"),
       el("div", { class: "csd-ver" }, `v${this.meta.version}`),
       el("div", { style: "flex:1" }),
+      el("button", { class: this.colTab === "setup" ? "on" : "", title: this.T("setup.tip"), "aria-label": this.T("setup.btn"),
+        onclick: () => { this.colTab = this.colTab === "setup" ? "sheet" : "setup"; if (this.colTab === "setup") this.loadDeps(); this.render(); } },
+        `🧰 ${this.T("setup.btn")}`, this.depsMissing() ? el("span", { class: "csd-badge", title: this.T("setup.missingCount").replace("{n}", this.depsMissing()) }, String(this.depsMissing())) : null),
       el("button", { class: this.colTab === "settings" ? "on" : "", title: this.T("tab.settings"), "aria-label": this.T("tab.settings"),
         onclick: () => { this.colTab = this.colTab === "settings" ? "sheet" : "settings"; this.render(); } }, `⚙ ${this.T("tab.settings")}`),
       el("button", { title: this.T("report.tip"), disabled: !!this.reporting, onclick: () => this.makeReport() },
@@ -453,6 +484,7 @@ class Panel {
     const body = this.colTab === "sheet" ? this.sheetTab() : this.colTab === "wardrobe" ? this.libraryTab("wardrobe")
       : this.colTab === "props" ? this.libraryTab("props") : this.colTab === "poses" ? this.posesTab()
       : this.colTab === "expr" ? this.exprTab()
+      : this.colTab === "setup" ? this.setupTab()
       : this.colTab === "settings" ? this.settingsTab() : this.helpTab();
     return el("div", { class: "csd-col" }, el("div", { class: "csd-tabs", role: "tablist" }, tab("sheet"), tab("poses"), tab("wardrobe"), tab("props"), tab("expr")),
       el("div", { class: "csd-scroll" }, body));
@@ -1090,6 +1122,114 @@ class Panel {
       el("div", { style: "font-size:11px;color:var(--mut)" }, this.T("set.steplora")),
       el("div", { style: "display:flex;gap:6px;align-items:center" }, ctl,
         cur !== def ? el("button", { onclick: () => setIt("") }, this.T("set.lora.reset")) : null));
+  }
+
+  // ---------------- Setup page: every node pack and model this node uses (csd/deps.py), with buttons
+  async loadDeps() {
+    try { this.deps = await getJSON("/deps"); } catch (e) { this.deps = { items: [], jobs: {}, error: String(e) }; }
+    const running = Object.values(this.deps.jobs || {}).some((j) => j.state === "running");
+    clearTimeout(this.depsTimer);
+    if (running) this.depsTimer = setTimeout(() => this.loadDeps(), 1500);
+    this.render();
+  }
+  depsMissing() { return (this.deps?.items || []).filter((d) => d.need === "required" && !d.installed).length; }
+  async depsPost(path, body) {
+    const r = await api.fetchApi(`${ROUTE}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  async installPack(d) {
+    // 1. dependency check first (global rule 12): a conflict is shown and nothing is installed
+    this.installMsg = { ...(this.installMsg || {}), [d.id]: { state: "checking" } }; this.render();
+    let pre = {};
+    try { pre = await this.depsPost("/deps/precheck", { id: d.id }); } catch { pre = {}; }
+    if (pre.conflicts?.length) { this.installMsg[d.id] = { state: "conflict", list: pre.conflicts }; this.render(); return; }
+    if (!d.cnr) { this.installMsg[d.id] = { state: "manual" }; this.render(); return; }
+    // 2. ComfyUI Manager by the pack's registry id: the new manager (/v2) first, then the classic one
+    const uid = `csd-${d.id}-${Date.now()}`;
+    const params = { id: d.cnr, version: "latest", selected_version: "latest", mode: "remote", channel: "default" };
+    const post = (url, body) => api.fetchApi(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const tries = [
+      async () => { const r = await post("/v2/manager/queue/task", { ui_id: uid, client_id: api.clientId || "csd", kind: "install", params });
+        if (!r.ok) return false; await post("/v2/manager/queue/start", {}); return true; },
+      async () => { const r = await post("/manager/queue/install", { ...params, ui_id: uid, skip_post_install: false });
+        if (!r.ok) return false; await post("/manager/queue/start", {}); return true; },
+    ];
+    let queued = false;
+    for (const t of tries) { try { queued = await t(); } catch { queued = false; } if (queued) break; }
+    if (!queued) { this.installMsg[d.id] = { state: "manual" }; this.render(); return; }
+    // 3. success only when the pack's folder shows up in custom_nodes; after 3 minutes without it -> manual box
+    this.installMsg[d.id] = { state: "installing" }; this.render();
+    const t0 = Date.now();
+    const poll = async () => {
+      let present = false;
+      try { present = (await getJSON(`/deps/pack_present?id=${encodeURIComponent(d.id)}`)).present; } catch { present = false; }
+      if (present) { this.installMsg[d.id] = { state: "restart" }; this.render(); return; }
+      if (Date.now() - t0 > 180000) { this.installMsg[d.id] = { state: "manual" }; this.render(); return; }
+      setTimeout(poll, 3000);
+    };
+    setTimeout(poll, 3000);
+  }
+  setupTab() {
+    const D = this.deps;
+    if (!D) return el("div", {}, "…");
+    const jobs = D.jobs || {};
+    const size = (b) => (!b ? "" : b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`);
+    const row = (d) => {
+      const job = jobs[d.id];
+      const state = d.installed ? el("span", { class: "ok" }, `✓ ${this.T("setup.ok")}`) : el("span", { class: "no" }, `✗ ${this.T("setup.missing")}`);
+      const tag = el("span", { class: "tag" }, this.T(d.need === "required" ? "setup.required" : "setup.optional"));
+      let action = null;
+      if (!d.installed) {
+        if (job?.state === "running") {
+          const pct = job.file_total ? Math.min(100, (100 * (job.file_done || 0)) / job.file_total) : 0;
+          action = el("div", {}, el("div", { class: "meta" }, `${job.file || ""} ${job.count > 1 ? `(${job.index}/${job.count})` : ""} ${size(job.file_done)} / ${size(job.file_total)}`),
+            el("div", { class: "bar" }, el("i", { style: `width:${pct.toFixed(1)}%` })),
+            el("button", { onclick: async () => { await this.depsPost("/deps/cancel", { id: d.id }); this.loadDeps(); } }, this.T("setup.cancel")));
+        } else if (d.how === "hf") {
+          action = el("button", { onclick: async () => {
+            const msg = this.T("setup.confirm").replace("{name}", d.name).replace("{size}", size(d.size) || "?").replace("{folder}", d.where || d.folder || "");
+            if (!window.confirm(msg)) return;
+            await this.depsPost("/deps/download", { id: d.id }); this.loadDeps(); } }, `⬇ ${this.T("setup.download")}${d.size ? ` · ${size(d.size)}` : ""}`);
+        } else if (d.how === "manager") {
+          const m = this.installMsg?.[d.id]?.state;
+          const manual = () => el("div", {}, el("div", { class: "use" }, this.T("setup.manual")),
+              el("pre", {}, `${d.repo}\n\ngit clone ${d.repo}\npip install -r ${d.repo.split("/").pop().replace(/\.git$/, "")}/requirements.txt`),
+              el("button", { onclick: (e) => { navigator.clipboard?.writeText(d.repo); e.target.textContent = this.T("setup.copied"); } }, this.T("setup.copy")));
+          action = m === "manual" ? manual()
+            : m === "conflict" ? el("div", {}, el("div", { class: "no", style: "font-size:11px" }, this.T("setup.conflict")),
+                el("pre", {}, this.installMsg[d.id].list.join("\n")), manual())
+            : m === "checking" ? el("div", { class: "use" }, this.T("setup.checking"))
+            : m === "installing" ? el("div", { class: "use" }, this.T("setup.installing"))
+            : m === "restart" ? el("div", { class: "ok", style: "font-size:11px" }, this.T("setup.restart"))
+            : el("button", { onclick: () => this.installPack(d) }, `⤓ ${this.T("setup.install")}`);
+        } else if (d.how === "auto") {
+          action = el("div", { class: "use" }, this.T("setup.auto"));
+        } else if (d.how === "update") {
+          action = el("div", { class: "use" }, this.T("setup.update"));
+        }
+        if (d.page && d.how !== "auto") action = el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;align-items:center" }, action,
+          el("a", { href: d.page, target: "_blank", rel: "noopener", style: "color:var(--acc);font-size:11px" }, this.T("setup.page")));
+      } else if (d.how === "auto") {
+        action = null;
+      }
+      if (job?.state === "failed") action = el("div", {}, action, el("div", { class: "no", style: "font-size:11px" }, `${this.T("setup.failed")}: ${job.error || ""}`));
+      return el("div", { class: "row" },
+        el("div", { class: "top" }, el("b", {}, d.name), tag, state),
+        el("div", { class: "use" }, d.use),
+        d.files?.length ? el("div", { class: "meta" }, `${this.T("setup.files")}: ${d.files.join(", ")}${(d.where || d.folder) ? ` · ${this.T("setup.folder")}: ${d.where || d.folder}` : ""}`) : null,
+        action);
+    };
+    const group = (kind, title) => {
+      const items = (D.items || []).filter((d) => (kind === "node" ? d.kind !== "model" : d.kind === "model"))
+        .sort((a, b) => (a.installed - b.installed) || ((a.need === "required" ? 0 : 1) - (b.need === "required" ? 0 : 1)));
+      return el("div", { style: "display:flex;flex-direction:column;gap:6px" }, el("div", { class: "csd-h" }, this.T(title)), ...items.map(row));
+    };
+    return el("div", { class: "csd-setup", style: "display:flex;flex-direction:column;gap:12px" },
+      el("div", { class: "csd-h" }, el("span", { class: "grow" }, this.T("setup.title")),
+        el("button", { onclick: () => this.loadDeps() }, `↻ ${this.T("setup.refresh")}`)),
+      el("div", { class: "use", style: "font-size:11px;color:var(--mut)" }, this.T("setup.intro")),
+      D.error ? el("div", { class: "no" }, D.error) : null,
+      group("node", "setup.nodes"), group("model", "setup.models"));
   }
 
   helpTab() {

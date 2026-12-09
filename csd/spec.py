@@ -208,9 +208,16 @@ RESOLUTIONS = {
     "4K": {"long_edge": 3840, "upscale_from": "1440p"},
 }
 UPSCALERS = ["vosr2", "seedvr2"]
-# 4K calls these installed nodes (TE-Speed-VOSR2 / TE-Speed-SeedVR2); they are not bundled, the user installs them
-UPSCALER_NODES = {"vosr2": ["TESpeedVOSR2Loader", "TESpeedVOSR2Settings", "TESpeedVOSR2Image"],
-                  "seedvr2": ["TESpeedSeedVR2Loader", "TESpeedSeedVR2Integrated"]}
+# The detail pass and 4K call the official upscalers (user 2026-12-08: everything shipped uses the official ones):
+# VOSR2 = ylchen333/ComfyUI-VOSR2 (Apache-2.0), SeedVR2 = built into ComfyUI 0.28+. A machine that has a TE-Speed
+# build installed uses that one (the author's own machine: "I use the TE build myself", user 2026-12-08); the TE
+# builds are never named in anything shipped (README, Setup page, models list).
+UPSCALER_NODES = {"vosr2": ["VOSR2ModelLoader", "VOSR2Upscale"],
+                  "seedvr2": ["SeedVR2Preprocess", "SeedVR2Conditioning", "SeedVR2PostProcessing"]}
+TE_UPSCALER_NODES = {"vosr2": ["TESpeedVOSR2Loader", "TESpeedVOSR2Settings", "TESpeedVOSR2Image"],
+                     "seedvr2": ["TESpeedSeedVR2Loader", "TESpeedSeedVR2Integrated"]}
+TAG_HINT = "[H3MD CSD]"
+SEEDVR2_FILES = {"dit": "seedvr2_3b_int8_convrot.safetensors", "vae": "seedvr2_ema_vae_fp16.safetensors"}
 REFMOD_NODE = "MiniMaxH3RefModExtract"   # ComfyUI-MiniMaxH3Mod, same as H3MD Expression's RefMod export
 
 # ----------------------------------------------------------------------------- speed tiers
@@ -218,7 +225,7 @@ REFMOD_NODE = "MiniMaxH3RefModExtract"   # ComfyUI-MiniMaxH3Mod, same as H3MD Ex
 SPEEDS: dict[str, dict[str, Any]] = {
     "2": {"label": "2 steps", "sub": "Fast",
           "unet": "qwen-image-2.1-UC-BF16_bf16.safetensors",
-          "step_lora": "Qwqen21 2 step lora v1.5 pytorch_lora_weights_v1_5.safetensors",
+          "step_lora": "pytorch_lora_weights_v1_5.safetensors",   # official name (linoyts/Qwen-Image-2.1-DMD2-2steps v1.5)
           "sampler": "euler", "sigmas": "1.0, 0.5, 0", "cfg": 1.0, "aura_shift": 1.0,
           },
     "8": {"label": "8 steps", "sub": "Stable",
@@ -253,7 +260,9 @@ FIXED_LORAS = [
 POSE_LORA_FILES = ["bfs_body_swap_v1.0_qwen_2.1.safetensors", "Qwen2.1_Anime_consistency.safetensors"]
 POSE_LORA_LINKS = {"bfs_body_swap_v1.0_qwen_2.1.safetensors": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap",
                    "Qwen2.1_Anime_consistency.safetensors": "https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs"}
-LORA_ALIASES = {"bfs_body_swap_v1.0_qwen_2.1.safetensors": ["Qwen_2.1 bfs_body_swap_v1.0.safetensors"]}
+LORA_ALIASES = {"bfs_body_swap_v1.0_qwen_2.1.safetensors": ["Qwen_2.1 bfs_body_swap_v1.0.safetensors"],
+                # the author saved the 2-step LoRA under a longer name (0.14 shipped that name; 0.15 uses the official one)
+                "pytorch_lora_weights_v1_5.safetensors": ["Qwqen21 2 step lora v1.5 pytorch_lora_weights_v1_5.safetensors"]}
 DEFAULT_LORAS = [{"file": f, "strength": st, "tiers": ["2", "8", "25"], "on": True} for f, st in FIXED_LORAS] + [
     # user 2026-12-05 23:48 / 23:49: the uncensor LoRA with those two, by default at 8 steps only; 1.0 as in the
     # user's own 8-step setting (outline, 12-04 00:46 "uncensored 1.0")

@@ -816,7 +816,7 @@ class CSDFaceCut:
         d = face_cut_dir()
         if d is None:
             raise RuntimeError(f"{TAG} The hair + face cut needs the SegFormer clothes model: download config.json "
-                               f"and model.safetensors from {FACE_CUT_LINK} into models/segformer_b2_clothes/")
+                               f"and model.safetensors from {FACE_CUT_LINK} into models/segformer_b2_clothes/ (or use the Setup page: 🧰 in the panel's top bar)")
         dev = "cuda" if torch.cuda.is_available() else "cpu"
         if _FACE_CUT.get("dir") != d:
             from transformers import AutoModelForSemanticSegmentation

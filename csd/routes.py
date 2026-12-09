@@ -47,6 +47,45 @@ def register_routes():
     async def model_status(request):
         return web.json_response(M.status_for_panel())
 
+    @routes.get(f"{ROUTE}/deps")
+    async def deps_status(request):
+        """Setup page: every node pack and model this node uses, installed or not (deps.DEPS)."""
+        import asyncio
+        from . import deps as D
+        from . import download as DL
+        rows = await asyncio.get_running_loop().run_in_executor(None, D.status)
+        return web.json_response({"items": rows, "jobs": DL.progress()})
+
+    @routes.post(f"{ROUTE}/deps/download")
+    async def deps_download(request):
+        from . import download as DL
+        body = await request.json()
+        return web.json_response(DL.start(str(body.get("id", ""))))
+
+    @routes.post(f"{ROUTE}/deps/precheck")
+    async def deps_precheck(request):
+        import asyncio
+        from . import deps as D
+        body = await request.json()
+        d = D.by_id(str(body.get("id", "")))
+        if d is None or d.get("kind") != "node":
+            return web.json_response({"error": "unknown pack"}, status=400)
+        res = await asyncio.get_running_loop().run_in_executor(None, D.precheck, d)
+        return web.json_response(res)
+
+    @routes.get(f"{ROUTE}/deps/pack_present")
+    async def deps_pack_present(request):
+        from . import deps as D
+        d = D.by_id(request.query.get("id", ""))
+        return web.json_response({"present": bool(d) and D.pack_folder_present(d)})
+
+    @routes.post(f"{ROUTE}/deps/cancel")
+    async def deps_cancel(request):
+        from . import download as DL
+        body = await request.json()
+        DL.cancel(str(body.get("id", "")))
+        return web.json_response({"ok": True})
+
     @routes.post(f"{ROUTE}/report")
     async def report(request):
         """Diagnostic report (header button): a .zip saved to output/H3MD_reports and downloaded (see report.py)."""

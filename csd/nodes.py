@@ -162,15 +162,40 @@ def _hd_cell(g, clip, vae, tier, model, crop, extra: str, w: int, h: int, seed: 
     return g.node("CenterCropImages", images=img, width=W, height=H).out(0)
 
 
+def upscaler_build(kind: str) -> str | None:
+    """Which build of an upscaler runs: "te" when a TE-Speed build is installed (the author's own machine, user
+    2026-12-08: "I use the TE build myself"), else "official" (what is shipped and documented), else None."""
+    if M.node_available(S.TE_UPSCALER_NODES[kind]):
+        return "te"
+    if M.node_available(S.UPSCALER_NODES[kind]):
+        return "official"
+    return None
+
+
 class _Up:
-    """4K: every HD cell upscaled with the chosen installed upscaler (loaded once per run)."""
+    """The detail pass (factor 1) and 4K: every HD cell through the chosen upscaler (loaded once per run).
+    Shipped: the official builds (ComfyUI-VOSR2, ComfyUI's own SeedVR2 nodes); a TE-Speed build is used instead only on
+    a machine that has it installed (the author's). Settings of the official graphs: ComfyUI-VOSR2's node defaults with the tiles the TE graph used
+    (512 / 32, VAE 1024 / 32); SeedVR2 as ComfyUI's own blueprint "Upscale Video (SeedVR2 3B Int8)" (VAE tiles 512 /
+    128 / 64 / 8, KSampler 1 step euler simple cfg 1) with the TE graph's lab colour match."""
 
     def __init__(self, g, kind: str, factor: float):
         self.g, self.kind, self.factor, self.m = g, kind, factor, None
-        # factor 1 = the user's detail pass (TESpeedVOSR2Image scale 1 after the colour chain in their workflows)
+        self.build = upscaler_build(kind)
+        # factor 1 = the user's detail pass (VOSR2 at scale 1 after the colour chain in their workflows)
+
+    def _scale(self) -> int:
+        import math
+        return 1 if self.factor <= 1 else max(2, math.ceil(self.factor))
 
     def __call__(self, img, w: int, h: int, seed: int):
         g = self.g
+        if self.kind == "vosr2" and self.build == "official":
+            if self.m is None:
+                self.m = (g.node("VOSR2ModelLoader", model="VOSR2", dtype="default").out(0),)
+            return g.node("VOSR2Upscale", model=self.m[0], image=img, upscale=self._scale(), seed=seed % 2 ** 32,
+                          color_alignment="wavelet", tile_size=512, tile_overlap=32, vae_tile_size=1024,
+                          vae_tile_overlap=32).out(0)
         if self.kind == "vosr2":
             if self.m is None:
                 self.m = (g.node("TESpeedVOSR2Loader", model_bundle="VOSR2", precision="auto", memory_policy="auto",
@@ -179,16 +204,34 @@ class _Up:
                                  tile_overlap=32, vae_tile_size=1024, vae_tile_overlap=32, image_batch=1,
                                  frame_batch=2, dino_batch=2, temporal_cache=False, cache_threshold=0.003,
                                  cache_refresh=4, memory_policy="auto", color_alignment="wavelet").out(0))
-            import math
-            return g.node("TESpeedVOSR2Image", model=self.m[0], images=img,
-                          scale=1 if self.factor <= 1 else max(2, math.ceil(self.factor)),
+            return g.node("TESpeedVOSR2Image", model=self.m[0], images=img, scale=self._scale(),
                           seed=seed % 2 ** 32, settings=self.m[1]).out(0)
+        long_edge = int(round(max(w, h) * self.factor / 16)) * 16
+        if self.build == "official":
+            if self.m is None:
+                self.m = (g.node("UNETLoader", unet_name=M.seedvr2_file("dit"), weight_dtype="default").out(0),
+                          g.node("VAELoader", vae_name=M.seedvr2_file("vae")).out(0))
+            model, vae = self.m
+            k = long_edge / max(w, h)
+            rs = g.node("ImageScale", image=img, upscale_method="lanczos", width=int(round(w * k / 2)) * 2,
+                        height=int(round(h * k / 2)) * 2, crop="disabled").out(0)
+            pre = g.node("SeedVR2Preprocess", resized_images=rs).out(0)
+            lat = g.node("VAEEncodeTiled", pixels=pre, vae=vae, tile_size=512, overlap=128, temporal_size=64,
+                         temporal_overlap=8).out(0)
+            cond = g.node("SeedVR2Conditioning", model=model, vae_conditioning=lat)
+            smp = g.node("KSampler", model=model, seed=seed % 2 ** 32, steps=1, cfg=1.0, sampler_name="euler",
+                         scheduler="simple", positive=cond.out(0), negative=cond.out(1), latent_image=lat,
+                         denoise=1.0).out(0)
+            dec = g.node("VAEDecodeTiled", samples=smp, vae=vae, tile_size=512, overlap=128, temporal_size=64,
+                         temporal_overlap=8).out(0)
+            return g.node("SeedVR2PostProcessing", images=dec, original_resized_images=rs,
+                          color_correction_method="lab").out(0)
         if self.m is None:
             ld = g.node("TESpeedSeedVR2Loader", dit_name="seedvr2_ema_3b_fp8_e4m3fn.safetensors",
                         vae_name="ema_vae_fp16.safetensors")
             self.m = (ld.out(0), ld.out(1))
         return g.node("TESpeedSeedVR2Integrated", model=self.m[0], vae=self.m[1], images=img,
-                      max_long_edge=int(round(max(w, h) * self.factor / 16)) * 16, seed=seed % 2 ** 32, steps=1,
+                      max_long_edge=long_edge, seed=seed % 2 ** 32, steps=1,
                       processing_control_value=0.0, mode="balanced", color_correction_method="lab",
                       attention_backend="sage", vae_tiling="auto", vae_tile_size=512, vae_tile_overlap=64,
                       video_batch_size=0, temporal_overlap=1, vram_budget_gb=0.0, spatial_window_batch=0).out(0)
@@ -209,7 +252,7 @@ def _cell(g, clip, vae, tier, model, crop, view: str, cfg: dict, w: int, h: int,
 
 def _detail(spec):
     """The VOSR2 1x detail pass of the user's workflows, when on and installed (4K upscales with VOSR2 anyway)."""
-    return spec.detail_pass and spec.resolution != "4K" and M.node_available(S.UPSCALER_NODES["vosr2"])
+    return spec.detail_pass and spec.resolution != "4K" and upscaler_build("vosr2") is not None
 
 
 def _model_chain(g, tier: dict, found_tier: dict, loras: list[dict], swap: str | None = None, extra=(), trunk=None):
@@ -411,10 +454,10 @@ class H3MDCharacterSheetDesigner:
         if not found["vae"]:
             missing.append(found["vae_wanted"])
         refs = P.ordered_refs(spec)
-        if spec.resolution == "4K" and not M.node_available(S.UPSCALER_NODES[spec.upscaler]):
+        if spec.resolution == "4K" and upscaler_build(spec.upscaler) is None:
             raise RuntimeError(f"{TAG} 4K with {spec.upscaler} needs the "
-                               + ("TE-Speed-VOSR2" if spec.upscaler == "vosr2" else "TE-Speed-SeedVR2")
-                               + " nodes installed (ComfyUI Manager); or pick 1440p.")
+                               + ("ComfyUI-VOSR2" if spec.upscaler == "vosr2" else "ComfyUI 0.28+ (built-in SeedVR2)")
+                               + " nodes installed (or use the Setup page: 🧰 in the panel's top bar); or pick 1440p.")
         if spec.export_refmod and not (M.node_available([S.REFMOD_NODE]) and M.h3_video_vae()):
             raise RuntimeError(f"{TAG} RefMod export needs ComfyUI-MiniMaxH3Mod and the MiniMax H3 video VAE in "
                                f"models/vae; or turn the export off.")
@@ -422,7 +465,7 @@ class H3MDCharacterSheetDesigner:
         report = build_report(spec, warnings, found) + ("\nLoRA trigger words: on" if spec.active_trigger else "")
         if missing:
             raise RuntimeError(f"{TAG} Missing model files: {', '.join(missing)}. "
-                               f"See the Help page in the panel for where each one goes.\n\n{report}")
+                               f"The Setup page (🧰 in the panel's top bar) lists each one with a Download button.\n\n{report}")
         if not refs and not spec.redo:
             raise RuntimeError(f"{TAG} Add at least one reference picture (the character's face) on the References "
                                f"page.\n\n{report}")
@@ -457,7 +500,7 @@ class H3MDCharacterSheetDesigner:
         if not M.node_available([PE_NODE, PE_LOADER]):
             raise RuntimeError(f"{TAG} The prompt enhancer nodes are missing: install ComfyUI-Prompt-Enhancer "
                                f"(Qwen Image 2.1 PE Loader (GGUF) + Qwen Image 2.1 Prompt Enhancer) and the qwenimage-pe "
-                               f"GGUF models.\n\n{report}")
+                               f"GGUF models (or use the Setup page: 🧰 in the panel's top bar).\n\n{report}")
         pe_set = {**PE_LOADER_SETTINGS, "Unload Model After Generation": spec.pe_unload,   # Settings (user 02:22, 04:03)
                   "Plan Tokens": spec.pe_plan, "Thinking": spec.pe_think}
         pe_model = g.node(PE_LOADER, **pe_set).out(0)
@@ -511,12 +554,12 @@ class H3MDCharacterSheetDesigner:
         if need_cut and swap_missing:
             raise RuntimeError(f"{TAG} Missing LoRA: " + "; ".join(
                 f"{x} - download {_lora_link(x)} and put it in models/loras" for x in swap_missing)
-                + ". The pose and side cells need it."
+                + ". The pose and side cells need it. (or use the Setup page: 🧰 in the panel's top bar)"
                 + f"\n\n{report}")
         if need_cut and face_ref is not None and IM.face_cut_dir() is None:
             raise RuntimeError(f"{TAG} Missing model: the pose and side cells cut the face picture to hair + face with "
                                f"the SegFormer clothes model - download config.json and model.safetensors "
-                               f"from {IM.FACE_CUT_LINK} into models/segformer_b2_clothes/"
+                               f"from {IM.FACE_CUT_LINK} into models/segformer_b2_clothes/ (or use the Setup page: 🧰 in the panel's top bar)"
                                f"\n\n{report}")
         # a redraw: that cell; a redraw of the first cell also redraws every cell changed from it (user 06:47)
         if redo and L.special_base:   # a close-up board is drawn again as a whole (its cells share the base)
@@ -528,7 +571,7 @@ class H3MDCharacterSheetDesigner:
                                f"run the sheet again.")
         if cropping and not M.node_available(["DWPreprocessor"]):
             raise RuntimeError(f"{TAG} {L.name} cuts its cells from whole-body pictures with DWPose: install "
-                               f"comfyui_controlnet_aux (ComfyUI Manager).\n\n{report}")
+                               f"comfyui_controlnet_aux (or use the Setup page: 🧰 in the panel's top bar).\n\n{report}")
 
         vups = []
 
@@ -884,10 +927,10 @@ class H3MDCharacterSheetDesigner:
         if st.get("resolution") != "1440p":
             raise RuntimeError(f"{TAG} 4K is made from a 1440p result; {run} is {st.get('resolution')}. "
                                f"Run the sheet at 1440p first.")
-        if not M.node_available(S.UPSCALER_NODES[spec.upscaler]):
+        if upscaler_build(spec.upscaler) is None:
             raise RuntimeError(f"{TAG} 4K with {spec.upscaler} needs the "
-                               + ("TE-Speed-VOSR2" if spec.upscaler == "vosr2" else "TE-Speed-SeedVR2")
-                               + " nodes installed (ComfyUI Manager).")
+                               + ("ComfyUI-VOSR2" if spec.upscaler == "vosr2" else "ComfyUI 0.28+ (built-in SeedVR2)")
+                               + " nodes installed (or use the Setup page: 🧰 in the panel's top bar).")
         if st.get("layout") not in S.LAYOUTS:
             raise RuntimeError(f"{TAG} {run}: unknown layout {st.get('layout')}.")
         spec.layout, spec.resolution = st["layout"], "4K"

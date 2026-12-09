@@ -48,34 +48,34 @@ Copyright (C) 2026 YJ · License: AGPL-3.0-or-later (see [License](#license))
 
 ## Install
 
+Tested on **Windows and Linux with NVIDIA graphics cards**. macOS is not tested.
+This node runs on the standard **Qwen Image 2.1** setup (base model, text encoder, VAE and the official prompt
+enhancer). If you already run Qwen Image 2.1 editing in ComfyUI, you have most of it.
+
 1. Put the folder into `ComfyUI/custom_nodes/`:
    - `git clone https://github.com/1113800942/ComfyUI-H3MD-Character-Sheet-Designer` in `ComfyUI/custom_nodes/`, or
    - download the zip from Hugging Face (<https://huggingface.co/yj0942/H3MD-Character-Sheet-Designer>) and unzip it there.
-2. Install the nodes it uses (ComfyUI Manager):
-   - **ComfyUI-Prompt-Enhancer** (Qwen Image 2.1 PE Loader (GGUF) + Qwen Image 2.1 Prompt Enhancer) and its qwenimage-pe GGUF models — required.
-   - **comfyui_controlnet_aux** (DWPose) — required for the layouts that are cut from whole bodies.
-   - **TE-Speed-VOSR2** — the detail pass and enlarging cuts; **TE-Speed-SeedVR2** only if you pick SeedVR2 for 4K.
-   - Optional: **ComfyUI-KJNodes** (Sage attention), **ComfyUI-MiniMaxH3Mod** (RefMod export), **ComfyUI-PoseAtlas** (more poses and outfits).
-3. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.14.json` into it.
+2. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.15.json` into it.
+3. Press **🧰 Setup** in the panel's top bar. It lists everything the node uses, marks what is missing, and has a
+   button for each missing item: **Download** (models, from Hugging Face, into the right folder), **Install** (node
+   packs, through ComfyUI Manager) or **Open page** (Civitai, which needs a sign-in). Restart ComfyUI after installing
+   a node pack.
 
-## Models
+### Minimum to run
 
-| File | Folder | Used for |
-|---|---|---|
-| `qwen-image-2.1-UC-BF16_bf16.safetensors` | `diffusion_models` | 2 steps and 25 steps |
-| `qwen_image_2.1_turbo_bf16.safetensors` | `diffusion_models` | 8 steps |
-| `Qwqen21 2 step lora v1.5 pytorch_lora_weights_v1_5.safetensors` | `loras` | 2 steps |
-| `qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors` (or `qwen3vl_8b_int8_convrot.safetensors`) | `text_encoders` | text encoder |
-| `qwen_image_2.1_vae_bf16.safetensors` | `vae` | VAE |
-| `qwen2-1-detailer-v1-elusarcas.safetensors` (0.6) | `loras` | default LoRA |
-| `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors` (−2) | `loras` | default LoRA |
-| `qwen-image-2.1-uncensored-lora.safetensors` ([Qwen-Image-2.1-Uncensored-GGUF](https://huggingface.co/karljsamuel/Qwen-Image-2.1-Uncensored-GGUF)) | `loras` | default LoRA at 8 steps (1.0) |
-| `bfs_body_swap_v1.0_qwen_2.1.safetensors` ([BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap), MIT) | `loras` | in the LoRA list, pose and side cells only (1.0); a missing file stops the run |
-| `Qwen2.1_Anime_consistency.safetensors` ([Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs), Apache-2.0) | `loras` | in the LoRA list, pose and side cells only (1.0); a missing file is skipped |
-| `config.json`, `model.safetensors` of [segformer_b2_clothes](https://huggingface.co/mattmdjaga/segformer_b2_clothes) (NVIDIA Source Code License) | `segformer_b2_clothes` | hair + face cut for the pose and side cells; a missing model stops the run |
-| `qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf`, `pe_t2i_heretic-Q4_K_M.gguf`, `pe_i2i_heretic.mmproj-bf16.gguf` | as ComfyUI-Prompt-Enhancer asks | prompt enhancer |
+- Node packs: **ComfyUI-Prompt-Enhancer** (with llama-cpp-python, see its README) and **comfyui_controlnet_aux**.
+- Models: the base model for your speed (UC BF16 for 2 / 25 steps, Turbo BF16 for 8 steps), the text encoder, the
+  VAE, the prompt-enhancer models, the default LoRAs, the BFS body swap LoRA and the SegFormer clothes model.
 
-Missing files are named in the run's report; the LoRA list can be changed on the Settings page.
+### Better results / more features
+
+- **ComfyUI-VOSR2**: detail pass and 4K. **SeedVR2** 4K: built into ComfyUI 0.28 or newer, plus its two models.
+- **ComfyUI-KJNodes** (Sage attention), **ComfyUI-MiniMaxH3Mod** (RefMod export), **ComfyUI-PoseAtlas** (more poses
+  and outfits), the 2-step LoRA (2-step speed) and the Anime consistency LoRA.
+
+The full list — official file names, download links, folders and sizes — is in
+**[MODELS_AND_NODES.md](MODELS_AND_NODES.md)**. In mainland China, replace `huggingface.co` with `hf-mirror.com`
+(for the Setup page: set the environment variable `HF_ENDPOINT=https://hf-mirror.com` before starting ComfyUI).
 
 ## Quick start
 

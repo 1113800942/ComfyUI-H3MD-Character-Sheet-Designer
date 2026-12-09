@@ -1,6 +1,6 @@
 {
   "H3MDCharacterSheetDesigner": {
-    "display_name": "H3MD 角色设定表 v0.14",
+    "display_name": "H3MD 角色设定表 v0.15",
     "description": "用 Qwen Image 2.1 出角色设定表：先一次画整张宫格，再逐格高清重画。",
     "inputs": {
       "sheet_data": {"name": "面板数据", "tooltip": "由面板自动填写，不需要手动输入。"}

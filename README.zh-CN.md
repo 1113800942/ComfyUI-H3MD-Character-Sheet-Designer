@@ -42,35 +42,26 @@ Copyright (C) 2026 YJ · 许可证：AGPL-3.0-or-later（见[许可证](#许可�
 
 ## 安装
 
+在 **Windows 和 Linux + NVIDIA 显卡**上测试。苹果电脑（macOS）未测试。
+本节点跑的是标准的 **Qwen Image 2.1** 链路（底模、文本编码器、VAE、官方提示词增强器）。已经在 ComfyUI 里用 Qwen Image 2.1 改图的，大部分东西都已经有了。
+
 1. 把插件放进 `ComfyUI/custom_nodes/`：
    - 在 `ComfyUI/custom_nodes/` 里执行 `git clone https://github.com/1113800942/ComfyUI-H3MD-Character-Sheet-Designer`，或者
    - 从 Hugging Face 下载压缩包（<https://huggingface.co/yj0942/H3MD-Character-Sheet-Designer>），解压到这里。
-   - 国内下载：把网址里的 `huggingface.co` 换成 `hf-mirror.com`。
-2. 装上要用到的节点（ComfyUI 管理器里搜）：
-   - **ComfyUI-Prompt-Enhancer**（Qwen Image 2.1 PE Loader (GGUF) 和 Qwen Image 2.1 Prompt Enhancer）以及它的 qwenimage-pe GGUF 模型 —— 必装。
-   - **comfyui_controlnet_aux**（DWPose）—— 先画全身再切的版式要用，必装。
-   - **TE-Speed-VOSR2** —— 细节处理和放大切图；4K 选 SeedVR2 时还要 **TE-Speed-SeedVR2**。
-   - 可选：**ComfyUI-KJNodes**（Sage 加速）、**ComfyUI-MiniMaxH3Mod**（导出 RefMod）、**ComfyUI-PoseAtlas**（更多姿势和服饰）。
-3. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.14.json` 拖进去。
+2. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.15.json` 拖进去。
+3. 点面板顶栏的 **🧰 环境**。这一页列出本节点用到的所有东西，标出缺哪些，每个缺的项都有按钮：**下载**（模型，从 Hugging Face 下到对应文件夹）、**安装**（节点包，经 ComfyUI 管理器）、**打开页面**（Civitai，需要登录）。装完节点包后重启 ComfyUI。
 
-## 模型
+### 最少装这些就能跑
 
-| 文件 | 放在 | 用途 |
-|---|---|---|
-| `qwen-image-2.1-UC-BF16_bf16.safetensors` | `diffusion_models` | 2 步、25 步 |
-| `qwen_image_2.1_turbo_bf16.safetensors` | `diffusion_models` | 8 步 |
-| `Qwqen21 2 step lora v1.5 pytorch_lora_weights_v1_5.safetensors` | `loras` | 2 步 |
-| `qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors`（或 `qwen3vl_8b_int8_convrot.safetensors`） | `text_encoders` | 文本编码器 |
-| `qwen_image_2.1_vae_bf16.safetensors` | `vae` | VAE |
-| `qwen2-1-detailer-v1-elusarcas.safetensors`（0.6） | `loras` | 默认 LoRA |
-| `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors`（−2） | `loras` | 默认 LoRA |
-| `qwen-image-2.1-uncensored-lora.safetensors`（[Qwen-Image-2.1-Uncensored-GGUF](https://huggingface.co/karljsamuel/Qwen-Image-2.1-Uncensored-GGUF)） | `loras` | 8 步默认 LoRA（1.0） |
-| `bfs_body_swap_v1.0_qwen_2.1.safetensors`（[BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap)，MIT） | `loras` | 设置的 LoRA 列表里，只用在姿势格和侧面格（1.0）；缺了不让运行 |
-| `Qwen2.1_Anime_consistency.safetensors`（[Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs)，Apache-2.0） | `loras` | 设置的 LoRA 列表里，只用在姿势格和侧面格（1.0）；缺了就跳过 |
-| [segformer_b2_clothes](https://huggingface.co/mattmdjaga/segformer_b2_clothes) 的 `config.json`、`model.safetensors`（NVIDIA Source Code License） | `segformer_b2_clothes` | 姿势格和侧面格抠头发+脸；缺了不让运行 |
-| `qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf`、`pe_t2i_heretic-Q4_K_M.gguf`、`pe_i2i_heretic.mmproj-bf16.gguf` | 照 ComfyUI-Prompt-Enhancer 的要求 | 提示词增强器 |
+- 节点包：**ComfyUI-Prompt-Enhancer**（还要 llama-cpp-python，见它的说明）和 **comfyui_controlnet_aux**。
+- 模型：所选速度的底模（2 步 / 25 步用 UC BF16，8 步用 Turbo BF16）、文本编码器、VAE、提示词增强器模型、默认 LoRA、BFS 换身 LoRA、SegFormer 服装模型。
 
-缺哪个文件，运行报告里会写出名字；LoRA 列表可以在设置页里改。
+### 想要更好效果、更多功能再加这些
+
+- **ComfyUI-VOSR2**：细节处理和 4K。**SeedVR2** 4K：ComfyUI 0.28 及以上自带，再加它的两个模型。
+- **ComfyUI-KJNodes**（Sage 加速）、**ComfyUI-MiniMaxH3Mod**（导出 RefMod）、**ComfyUI-PoseAtlas**（更多姿势和服饰）、2 步 LoRA（2 步速度）、Anime consistency LoRA。
+
+完整清单（官方文件名、下载地址、放哪个文件夹、大小）见 **[MODELS_AND_NODES.md](MODELS_AND_NODES.md)**。国内下载：把网址里的 `huggingface.co` 换成 `hf-mirror.com`（“环境”页一键下载：启动 ComfyUI 前设置环境变量 `HF_ENDPOINT=https://hf-mirror.com`）。
 
 ## 快速上手
 

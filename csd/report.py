@@ -32,8 +32,8 @@ PACKS = [
     ("Crop Image (Center) - core", ["CenterCropImages"]),
     ("ComfyUI-GGUF (GGUF base models)", [M.GGUF_LOADER]),
     ("KJNodes (Sage attention)", ["PathchSageAttentionKJ"]),
-    ("TE-Speed-VOSR2 (detail pass, 4K)", S.UPSCALER_NODES["vosr2"]),
-    ("TE-Speed-SeedVR2 (4K)", S.UPSCALER_NODES["seedvr2"]),
+    ("VOSR2 (detail pass, 4K)", S.UPSCALER_NODES["vosr2"]),
+    ("SeedVR2 (4K)", S.UPSCALER_NODES["seedvr2"]),
     ("ComfyUI-MiniMaxH3Mod (RefMod export)", [S.REFMOD_NODE]),
 ]
 
@@ -119,7 +119,9 @@ def environment() -> dict:
                                "disable_smart_memory", "cache_none", "fast") if (v := getattr(args, k, None))}
     except Exception:
         pass
-    env["node_packs"] = [{"pack": label, "found": M.node_available(list(nodes))} for label, nodes in PACKS]
+    te = {"VOSR2 (detail pass, 4K)": S.TE_UPSCALER_NODES["vosr2"], "SeedVR2 (4K)": S.TE_UPSCALER_NODES["seedvr2"]}
+    env["node_packs"] = [{"pack": label, "found": M.node_available(list(nodes)) or (label in te and M.node_available(te[label]))}
+                         for label, nodes in PACKS]
     return env
 
 
