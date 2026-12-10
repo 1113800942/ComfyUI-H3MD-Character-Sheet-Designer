@@ -187,7 +187,9 @@ def run(run_dir: str, log_path: str):
     check(bool(t), "R8 timing summary printed", t[-1] if t else "")
 
     st = json.load(open(os.path.join(run_dir, "run.json"), encoding="utf-8"))
+    st = st.get("settings", st)          # run.json keeps views / prompts under "settings"
     n = len(st.get("views", []))
+    check(n > 0, "R0 run.json lists the cells (views)", f"{n} cells")
     missing = [i for i in range(1, n + 1) if not os.path.isfile(os.path.join(run_dir, f"cell_{i}.png"))]
     check(n > 0 and not missing, "R9 every cell drawn and saved", f"missing {missing}")
     prompts = st.get("prompts") or {}
@@ -210,7 +212,7 @@ def run(run_dir: str, log_path: str):
     verdict = json.load(open(vp, encoding="utf-8")) if os.path.isfile(vp) else {}
     need = ("hands", "feet", "limbs", "outfit", "colour", "prop")
     lacking = [i for i in range(1, n + 1) if str(i) not in verdict or any(k not in verdict[str(i)] for k in need)]
-    check(not lacking, "R11 every cell inspected zoomed in (hands, feet, limbs, outfit, colour, prop)",
+    check(n > 0 and not lacking, "R11 every cell inspected zoomed in (hands, feet, limbs, outfit, colour, prop)",
           f"no verdict for cells {lacking} - crops in {qa}")
     fails = {c: [k for k, v in d.items() if v != "ok"] for c, d in verdict.items() if any(v != "ok" for v in d.values())}
     check(not fails, "R12 no defect found in the visual check", json.dumps(fails, ensure_ascii=False))
