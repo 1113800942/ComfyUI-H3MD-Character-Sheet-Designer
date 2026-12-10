@@ -22,13 +22,17 @@ COMFY = r"D:\Comfy-Desktop\ComfyUI-Installs\ComfyUI (1)\ComfyUI"
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN = os.path.join(os.path.dirname(HERE), "_main_wt")
 FACE = "h3md_csd/abby-half.png"
+# a picture of its own for the prop (2026-12-10): with the face file reused, the prop picture could not be told apart
+PROP = "h3md_csd/2cbdc08a95c1433f5ac5cb387a23103bd2db1056_2_500x500.jpeg"
+PROP_NOTE = "手上托着香水瓶"
+RULE = "如果图{n}的道具在这个姿势或角度里看不见，就忽略它，不要硬画出来"
 
 
 def scenarios(poses: list[str]) -> list[tuple[str, dict]]:
     face = {"file": FACE, "role": "face", "note": "", "slot": "outfit"}
     outfit = {"file": "", "role": "outfit", "note": "", "slot": "outfit", "library": "costume",
               "lib_id": "underwear_women_01"}
-    prop = {"file": FACE, "role": "prop", "note": "手上托着香水瓶", "slot": "outfit"}
+    prop = {"file": PROP, "role": "prop", "note": PROP_NOTE, "slot": "outfit"}
     bg = {"file": FACE, "role": "background", "note": "", "slot": "outfit"}
     base = {"speed": "8", "resolution": "1440p", "background": "light", "labels": True, "seed": 12345,
             "pose": "Neutral", "peUnload": False}
@@ -173,11 +177,29 @@ def compare():
                     fails.append(f"{where} (no enhancer): changed\n   0.15 {x['encoder_images']} {x['request']}\n"
                                  f"   0.16 {y['encoder_images']} {y['request']}")
                 continue
-            if sorted(x["images"]) != sorted(y["images"]):
+            # 0.16 (user 2026-12-10 00:31): a changed cell the enhancer writes (图1 = the drawn first cell) is also
+            # given the user's prop picture, right after 图1, and the user's note word for word + the hidden rule
+            yreq, yimgs = y["request"], list(y["images"])
+            changed = bool(x["images"]) and x["images"][0] == "drawn"
+            prop_lab = "load:" + PROP
+            has_prop = "/prop" in name or name.endswith("/poses")   # the scenarios that carry the prop picture
+            if changed and has_prop:
+                if len(yimgs) < 2 or yimgs[1] != prop_lab:
+                    fails.append(f"{where}: changed cell without the prop picture as 图2: {yimgs}")
+                else:
+                    clause = f"，图2：{PROP_NOTE}，" + RULE.format(n=2)
+                    if not yreq.endswith(clause):
+                        fails.append(f"{where}: changed cell without the user's prop note + rule at the end: {yreq}")
+                    yreq = yreq[: -len(clause)] if yreq.endswith(clause) else yreq
+                    yimgs = yimgs[:1] + yimgs[2:]
+                    yreq = re.sub(r"图(\d+)", lambda m: f"图{int(m.group(1)) - 1}" if int(m.group(1)) > 2 else m.group(0), yreq)
+            elif prop_lab in yimgs and prop_lab not in x["images"]:
+                fails.append(f"{where}: prop picture added to a cell that is not a changed enhancer cell")
+            if sorted(x["images"]) != sorted(yimgs):
                 fails.append(f"{where}: pictures differ {x['images']} vs {y['images']}")
             if y["encoder_images"] != y["images"]:
                 fails.append(f"{where}: the encoder's picture order {y['encoder_images']} is not the enhancer's {y['images']}")
-            if strip_prop_rule(y["request"]) != strip_prop_rule(renumber(x["request"], x["images"], y["images"])):
+            if strip_prop_rule(yreq) != strip_prop_rule(renumber(x["request"], x["images"], yimgs)):
                 fails.append(f"{where} (enhancer): request differs beyond the numbers\n   0.15 {x['images']} {x['request']}\n"
                              f"   0.16 {y['images']} {y['request']}")
     for f in fails:

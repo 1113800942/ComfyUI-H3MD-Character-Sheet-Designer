@@ -739,6 +739,14 @@ class H3MDCharacterSheetDesigner:
                     at = len(pics) if no_pe else 1
                     pics.insert(at, fc_pic)
                     imgs.insert(at, face_cut)
+                # 0.16: a changed cell the enhancer writes is also given the user's prop picture(s), right after
+                # 图1 (shared by every changed cell, so read once), with the user's own note in the request below:
+                # without them the enhancer only saw the small prop in the first cell and took a perfume bottle
+                # for a clutch bag (hero4 sitting_03, 2026-12-10 00:10). Cells straight to the encoder: unchanged.
+                if not no_pe:
+                    props = [r for r in refs if r["role"] == "prop"]
+                    pics[1:1] = props
+                    imgs[1:1] = [by_ref[id(r)] for r in props]
             else:
                 pics = P.cell_pictures(refs, pid)
                 if S.VIEWS[c0.view]["framing"] == "detail":
@@ -784,6 +792,8 @@ class H3MDCharacterSheetDesigner:
             fc = next((j for j, r in enumerate(pics, start=1) if r["role"] == "face_cut"), 0)
             if fc:
                 request += P.FACE_CUT_ZH.format(n=fc)
+            if derived and not no_pe:   # the user's prop note, word for word, + the hidden-prop rule (0.16)
+                request += P.prop_clauses(pics)
             requests.append((i, request))
             # what the enhancer is given (the request and its pictures): a redraw with the same key reuses the saved
             # enhanced prompt and only draws with a new seed (user 2026-12-05 02:48)

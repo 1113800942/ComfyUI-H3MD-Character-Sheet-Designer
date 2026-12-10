@@ -417,6 +417,12 @@ def _others(pics: list[dict]) -> str:
     return ("，" + "，".join(bits)) if bits else ""
 
 
+def prop_clauses(pics: list[dict]) -> str:
+    """0.16: the prop clauses alone (the user's note word for word + the hidden-prop rule), numbered by where each
+    prop picture sits in this cell's pictures - for the changed cells the enhancer writes (user 2026-12-10 00:31)."""
+    return _others([r if r["role"] == "prop" else {"role": "-"} for r in pics])
+
+
 # head turns changed from the first cell (user 2026-12-05 06:47): the whole sentence, no clothing or background
 HEAD_TURN_ZH = {
     "bust": "图1中的人的正面胸像, 从头顶到腰, 脸和肩膀朝镜头",   # Hero + 4: the bust from the whole-body base
@@ -474,7 +480,7 @@ FIRST_POSE_BG = "然后将人物融入图{b}的背景中，图{b}的场景按图
 # 0.16: {p} = the mannequin's number. Changed cells take their pictures as P.DERIVED_ORDER says: what every changed
 # cell shares first (图1 the first cell, 图2 the face cut when the cell takes one), the cell's own mannequin last, so
 # the enhancer reads the shared part once (user 2026-12-09 21:37-21:47). Only the numbers changed, not the words.
-DERIVED_ORDER = ("base", "face_cut", "pose")
+DERIVED_ORDER = ("base", "prop", "face_cut", "pose")   # prop: the user's prop picture(s), 2026-12-10 00:31
 POSE_SWAP_ZH = "图1中的人照图{p}的姿势, 严格保持图{p}中人偶的姿势不变, 四肢和脸的朝向不变, 身体大小与背景要和谐自然"
 POSE_PLAIN_ZH = "图1中的人照图{p}的姿势"
 # the prop may be out of sight in a pose or angle (behind the body, hand not shown): then leave it out rather than

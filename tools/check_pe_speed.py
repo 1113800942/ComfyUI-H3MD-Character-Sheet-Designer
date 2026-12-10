@@ -105,7 +105,8 @@ def static():
     try:
         import importlib
         P = importlib.import_module("csd.prompts")
-        check(getattr(P, "DERIVED_ORDER", None) == ("base", "face_cut", "pose"), "S19 DERIVED_ORDER = base, face_cut, pose")
+        check(getattr(P, "DERIVED_ORDER", None) == ("base", "prop", "face_cut", "pose"),
+              "S19 DERIVED_ORDER = base, prop, face_cut, pose (prop: user 2026-12-10 00:31)")
         # the mannequin sentences take its number ({p}); with the face cut as 图2 the mannequin is 图3
         ok20 = all("{p}" in t and "图2的姿势" not in t for t in (P.POSE_SWAP_ZH, P.POSE_PLAIN_ZH, P.ANGLE45_ZH)) and \
             "图3的姿势" in P.POSE_SWAP_ZH.format(p=3) and "图3的姿势" in P.ANGLE45_ZH.format(p=3)
