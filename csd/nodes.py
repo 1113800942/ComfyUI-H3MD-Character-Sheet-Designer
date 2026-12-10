@@ -726,15 +726,19 @@ class H3MDCharacterSheetDesigner:
                     from . import poses as PZ
                     pics.append({"role": "angle", "file": P.ANGLE45_POSE})
                     imgs.append(g.node("CSDLoadLibraryImage", path=PZ.full_path(P.ANGLE45_POSE)).out(0))
-                # 0.16: the pictures every changed cell shares come first, the cell's own one last (P.DERIVED_ORDER):
-                # 图1 the first cell, 图2 the face cut (pose and side cells), then the pose / angle mannequin - so the
-                # enhancer reads the shared part once for all cells (user 2026-12-09 21:37-21:47)
+                # 0.16: a changed cell that goes through the enhancer takes its pictures as P.DERIVED_ORDER says - what
+                # every changed cell shares first (图1 the first cell, 图2 the face cut), its own mannequin last - so the
+                # enhancer reads the shared part once for all cells (user 2026-12-09 21:37-21:47). A cell that goes
+                # straight to the encoder (the 45-degree cell) gains nothing from it and keeps the order it was tested
+                # with: the face cut last (user 2026-12-09 23:20). The sentences find the numbers by role either way.
                 if i in cut_cells and face_ref is not None:
                     if face_cut is None:
                         face_cut = g.node("CSDFaceCut", image=by_ref[id(face_ref)]).out(0)
-                    pics.insert(1, {"role": "face_cut",
-                                    "file": face_ref.get("file") or face_ref.get("lib_id") or face_ref.get("link")})
-                    imgs.insert(1, face_cut)
+                    fc_pic = {"role": "face_cut",
+                              "file": face_ref.get("file") or face_ref.get("lib_id") or face_ref.get("link")}
+                    at = len(pics) if no_pe else 1
+                    pics.insert(at, fc_pic)
+                    imgs.insert(at, face_cut)
             else:
                 pics = P.cell_pictures(refs, pid)
                 if S.VIEWS[c0.view]["framing"] == "detail":

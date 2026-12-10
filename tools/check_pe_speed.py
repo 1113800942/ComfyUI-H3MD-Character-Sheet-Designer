@@ -149,6 +149,14 @@ def static():
     except Exception as e:
         check(False, "S24 first-cell requests identical to 0.15", f"could not compare: {e}")
 
+    # every branch of every cell, built as a graph with 0.15 and 0.16 (user 2026-12-09 23:20: a change in one branch
+    # must not break the others): tools/graph_compare.py
+    p = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "graph_compare.py")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    last = [l for l in p.stdout.splitlines() if l.startswith(("PASS:", "FAIL:"))]
+    check(p.returncode == 0, "S25 every cell of 19 sheets: no-enhancer cells identical to 0.15, enhancer cells "
+          "differ only in the picture numbers", (last[-1] if last else p.stdout[-300:] + p.stderr[-300:]))
+
 
 # ------------------------------------------------------------------------------------------------ run checks
 def run(run_dir: str, log_path: str):
