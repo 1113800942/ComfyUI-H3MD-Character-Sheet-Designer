@@ -299,7 +299,7 @@ const icon = (d) => {
 
 // ------------------------------------------------------------------ the panel
 const DEFAULTS = { layout: "hero4", speed: "8", resolution: "1440p", upscaler: "vosr2", background: "light",
-  pose: "Neutral", character: "", labels: true, adult: false, peUnload: true, pePlan: 800, peThink: true, seed: 0, seedFixed: false, redo: null, extraPrompt: "", refs: [], wardrobe: {}, prop: null, cells: {}, models: {} };
+  pose: "Neutral", character: "", labels: true, adult: false, peUnload: true, pePlan: -1, peThink: true, seed: 0, seedFixed: false, redo: null, extraPrompt: "", refs: [], wardrobe: {}, prop: null, cells: {}, models: {} };
 
 class Panel {
   constructor(node) {
@@ -769,7 +769,7 @@ class Panel {
 
   // the prompt enhancer: unload after each cell or keep it loaded (user 2026-12-05 02:22)
   peBox() {
-    const on = this.state.peUnload !== false, think = this.state.peThink !== false, plan = this.state.pePlan ?? 800;
+    const on = this.state.peUnload !== false, think = this.state.peThink !== false, plan = this.state.pePlan ?? -1;
     const toggle = (val, key, label) => el("button", { class: "csd-toggle", "aria-pressed": String(val), onclick: () => this.set({ [key]: !val }) },
       el("span", { class: "csd-track", style: `background:${val ? "#3f6fa8" : "rgba(160,200,225,.3)"}` }, el("i", { style: `left:${val ? 14 : 2}px` })), this.T(label));
     return el("div", {}, el("div", { class: "csd-h" }, this.T("set.pe")),
@@ -1425,6 +1425,9 @@ app.registerExtension({
     const configured = nodeType.prototype.onConfigure;
     nodeType.prototype.onConfigure = function () {
       const r = configured?.apply(this, arguments);
+      // 0.16: the version shows only in the panel header (user 2026-12-10); a workflow saved with an older
+      // versioned node title ("... v0.14") gets the plain title back
+      if (typeof this.title === "string" && /\sv\d+(\.\d+)+$/.test(this.title)) this.title = this.title.replace(/\sv\d+(\.\d+)+$/, "");
       if (this._csd) { this._csd.state = { ...DEFAULTS, ...this._csd.readData(), redo: null }; this._csd.write(); this._csd.render(); }
       return r;
     };

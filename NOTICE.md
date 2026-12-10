@@ -8,6 +8,12 @@ SeedVR2, DWPose, LivePortrait) are **not included**. Each has its own license; r
 本插件**不包含**任何模型（Qwen Image 2.1、文本编码器、VAE、LoRA、提示词增强器 GGUF、VOSR2、SeedVR2、DWPose、LivePortrait）。
 每个模型有自己的许可证，下载或使用前请先阅读。
 
+## Prompt enhancer / 提示词增强器
+`csd/pe.py` and `csd/pe_prompts/` take the official Qwen Image 2.1 system prompts, the edit task settings and the
+answer parsing from ComfyUI-Prompt-Enhancer by xiaowuapple-pixel (https://github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer),
+MIT License - full text in [csd/pe_prompts/LICENSE_ComfyUI-Prompt-Enhancer.txt](csd/pe_prompts/LICENSE_ComfyUI-Prompt-Enhancer.txt).
+`csd/pe.py` 和 `csd/pe_prompts/` 的官方系统提示词、编辑任务参数和答案解析取自 ComfyUI-Prompt-Enhancer（xiaowuapple-pixel，MIT 许可），许可全文见上面的链接。
+
 ## Bundled code / 内含代码
 The face engine under `csd/expr/` (LivePortrait network code, MIT; YuNet face detector, MIT) — details and licenses in
 [csd/expr/THIRD_PARTY_NOTICES.md](csd/expr/THIRD_PARTY_NOTICES.md).

@@ -336,7 +336,7 @@ class SheetSpec:
     trigger_on: bool = True                                          # Settings: its tick
     detail_pass: bool = True                                         # VOSR2 1x on every HD cell (user's workflows)
     extra_prompt: str = ""                                          # the user's extra words for the whole sheet
-    pe_plan: int = 800                                              # enhancer plan length: -1 (no limit), 800, 400 (user 04:03)
+    pe_plan: int = -1                                               # enhancer plan length: -1 (no limit, default since 0.16, user 2026-12-09 22:30), 800, 400
     pe_think: bool = True                                           # enhancer thinks first (Settings, user 04:03)
     pe_unload: bool = True                                          # unload the prompt enhancer after each cell (Settings, user 2026-12-05 02:22)
     export_refmod: bool = False                                     # also save the cells as an H3 RefMod (character)
@@ -427,11 +427,11 @@ def parse_payload(raw: Any) -> tuple[SheetSpec, list[str]]:
     spec.export_refmod = bool(data.get("exportRefmod", False)) and not on_cloud()
     spec.pe_unload = bool(data.get("peUnload", True))
     try:
-        spec.pe_plan = int(data.get("pePlan", 800))
+        spec.pe_plan = int(data.get("pePlan", -1))
     except (TypeError, ValueError):
-        spec.pe_plan = 800
+        spec.pe_plan = -1
     if spec.pe_plan not in (-1, 800, 400):
-        spec.pe_plan = 800
+        spec.pe_plan = -1
     spec.pe_think = bool(data.get("peThink", True))
     up = data.get("upscale")
     spec.upscale = {"run": str(up["run"])} if isinstance(up, dict) and up.get("run") else None

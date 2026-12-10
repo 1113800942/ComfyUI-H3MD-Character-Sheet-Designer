@@ -1,4 +1,4 @@
-# Models and node packs - H3MD Character Sheet Designer 0.15
+# Models and node packs - H3MD Character Sheet Designer 0.16
 
 Everything this node uses that is not in the package. The **Setup** page in the panel (🧰 button) checks all of
 it and has a Download / Install button for each missing item. Written from `csd/deps.py`.
@@ -9,8 +9,7 @@ Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.
 
 | Name | Need | Link | What it is for |
 |---|---|---|---|
-| ComfyUI-Prompt-Enhancer | required | [github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer](https://github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer) | The official Qwen Image 2.1 prompt enhancer: every cell's request goes through it. |
-| llama-cpp-python (for ComfyUI-Prompt-Enhancer) | required | [github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer#readme](https://github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer#readme) | The prompt enhancer's GGUF loader runs on it. Install the build that matches your CUDA, as that pack's README says. |
+| llama-cpp-python (multimodal build) | required | [github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer#readme](https://github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer#readme) | The sheet's own prompt enhancer runs the qwenimage-pe GGUF models on it. Install the build that matches your CUDA, as the linked README says. |
 | comfyui_controlnet_aux | required | [github.com/Fannovel16/comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) | DWPose: the head, bust and close-up cells are cut from whole-body pictures with it. |
 | ComfyUI-VOSR2 | optional | [github.com/ylchen333/ComfyUI-VOSR2](https://github.com/ylchen333/ComfyUI-VOSR2) | VOSR 2.0: the detail pass and 4K. Its weights (about 7 GB) download on first use. |
 | SeedVR2 (built into ComfyUI 0.28 or newer) | optional | [docs.comfy.org/tutorials/utility/seedvr2](https://docs.comfy.org/tutorials/utility/seedvr2) | 4K with SeedVR2 instead of VOSR2. No node pack: update ComfyUI. |

@@ -55,7 +55,7 @@ enhancer). If you already run Qwen Image 2.1 editing in ComfyUI, you have most o
 1. Put the folder into `ComfyUI/custom_nodes/`:
    - `git clone https://github.com/1113800942/ComfyUI-H3MD-Character-Sheet-Designer` in `ComfyUI/custom_nodes/`, or
    - download the zip from Hugging Face (<https://huggingface.co/yj0942/H3MD-Character-Sheet-Designer>) and unzip it there.
-2. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.15.json` into it.
+2. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.16.json` into it.
 3. Press **🧰 Setup** in the panel's top bar. It lists everything the node uses, marks what is missing, and has a
    button for each missing item: **Download** (models, from Hugging Face, into the right folder), **Install** (node
    packs, through ComfyUI Manager) or **Open page** (Civitai, which needs a sign-in). Restart ComfyUI after installing
@@ -63,7 +63,9 @@ enhancer). If you already run Qwen Image 2.1 editing in ComfyUI, you have most o
 
 ### Minimum to run
 
-- Node packs: **ComfyUI-Prompt-Enhancer** (with llama-cpp-python, see its README) and **comfyui_controlnet_aux**.
+- Node packs: **comfyui_controlnet_aux**. Python: **llama-cpp-python** (multimodal build, see the
+  ComfyUI-Prompt-Enhancer README for the build that matches your CUDA). Since 0.16 the prompt enhancer is built in;
+  the ComfyUI-Prompt-Enhancer node pack is no longer needed.
 - Models: the base model for your speed (UC BF16 for 2 / 25 steps, Turbo BF16 for 8 steps), the text encoder, the
   VAE, the prompt-enhancer models, the default LoRAs, the BFS body swap LoRA and the SegFormer clothes model.
 

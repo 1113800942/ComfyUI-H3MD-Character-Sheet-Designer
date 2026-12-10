@@ -28,15 +28,13 @@ GB, MB = 1024 ** 3, 1024 ** 2
 # need: "required" = a sheet cannot run without it; "optional" = only the feature named in "use".
 DEPS: list[dict[str, Any]] = [
     # ---------------------------------------------------------------- node packs
-    {"id": "pe", "kind": "node", "need": "required", "how": "manager",
-     "name": "ComfyUI-Prompt-Enhancer", "cnr": "comfyui-prompt-enhancer-suite", "repo": "https://github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer",
-     "classes": ["QwenImage21PromptEnhancer", "QwenImage21PELoaderGGUF"],
-     "use": "The official Qwen Image 2.1 prompt enhancer: every cell's request goes through it."},
+    # 0.16: the prompt enhancer is the sheet's own (csd/pe.py); the ComfyUI-Prompt-Enhancer node pack is no longer
+    # needed. Its models and llama-cpp-python are used as before.
     {"id": "llama_cpp", "kind": "python", "need": "required", "how": "manual",
-     "name": "llama-cpp-python (for ComfyUI-Prompt-Enhancer)", "module": "llama_cpp",
+     "name": "llama-cpp-python (multimodal build)", "module": "llama_cpp",
      "link": "https://github.com/xiaowuapple-pixel/ComfyUI-Prompt-Enhancer#readme",
-     "use": "The prompt enhancer's GGUF loader runs on it. Install the build that matches your CUDA, as that pack's "
-            "README says."},
+     "use": "The sheet's own prompt enhancer runs the qwenimage-pe GGUF models on it. Install the build that matches "
+            "your CUDA, as the linked README says."},
     {"id": "dwpose", "kind": "node", "need": "required", "how": "manager",
      "name": "comfyui_controlnet_aux", "cnr": "comfyui_controlnet_aux", "repo": "https://github.com/Fannovel16/comfyui_controlnet_aux",
      "classes": ["DWPreprocessor"],
