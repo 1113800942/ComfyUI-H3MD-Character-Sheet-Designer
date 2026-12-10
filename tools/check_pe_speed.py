@@ -210,6 +210,7 @@ def run(run_dir: str, log_path: str):
                 im.crop((x0, y0, x0 + w // 2, y0 + h // 2)).resize((w, h)).save(os.path.join(qa, f"cell_{i}_q{k + 1}.png"))
     vp = os.path.join(run_dir, "qa_visual.json")
     verdict = json.load(open(vp, encoding="utf-8")) if os.path.isfile(vp) else {}
+    verdict = {k: v for k, v in verdict.items() if isinstance(v, dict)}   # "_notes" and the like are free text
     need = ("hands", "feet", "limbs", "outfit", "colour", "prop")
     lacking = [i for i in range(1, n + 1) if str(i) not in verdict or any(k not in verdict[str(i)] for k in need)]
     check(n > 0 and not lacking, "R11 every cell inspected zoomed in (hands, feet, limbs, outfit, colour, prop)",
