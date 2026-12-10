@@ -1062,5 +1062,6 @@ from . import pe as PE   # noqa: E402  (the sheet's own prompt enhancer, 0.16)
 
 NODE_CLASS_MAPPINGS = {"H3MDCharacterSheetDesigner": H3MDCharacterSheetDesigner, **IM.NODE_CLASS_MAPPINGS,
                        **PE.NODE_CLASS_MAPPINGS}
-NODE_DISPLAY_NAME_MAPPINGS = {"H3MDCharacterSheetDesigner": f"{NAME} v{VERSION}", **IM.NODE_DISPLAY_NAME_MAPPINGS,
+# the node title carries no version: it shows only in the panel header (user 2026-12-10)
+NODE_DISPLAY_NAME_MAPPINGS = {"H3MDCharacterSheetDesigner": NAME, **IM.NODE_DISPLAY_NAME_MAPPINGS,
                               **PE.NODE_DISPLAY_NAME_MAPPINGS}

@@ -66,8 +66,14 @@ for d in D.DEPS:
 
 # 5. one version everywhere
 check(f'version = "{VERSION}"' in read("pyproject.toml"), "pyproject version")
+# one version number on screen: the panel header (from version.py); the node title has none (user 2026-12-10)
 for lang in ("en", "zh"):
-    check(f"v{VERSION}" in read(f"locales/{lang}/nodeDefs.json"), f"node title version ({lang})")
+    check(not re.search(r'"display_name":\s*"[^"]*v\d+\.\d+', read(f"locales/{lang}/nodeDefs.json")),
+          f"node title without a version ({lang})")
+check("v{VERSION}" not in read("csd/nodes.py").split("NODE_DISPLAY_NAME_MAPPINGS")[-1],
+      "node display name without a version")
+check("`v${this.meta.version}`" in read("web/h3md_csd_panel.js"), "panel header shows the version")
+check(".title.replace(/\\sv\\d+" in read("web/h3md_csd_panel.js"), "old versioned node titles cleaned on load")
 wf = os.listdir(os.path.join(HERE, "example_workflows"))
 check(all(VERSION in n for n in wf), "example workflows carry the version")
 check(f"H3MD_Character_Sheet_Designer_{VERSION}.json" in read("README.md") and

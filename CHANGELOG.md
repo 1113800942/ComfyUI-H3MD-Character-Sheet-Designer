@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.16 - 2026-12-10
+- **Faster prompt enhancer, built in.** The sheet now runs the Qwen Image 2.1 prompt enhancer itself (same
+  llama-cpp-python and the same official enhancer models): loaded once per sheet, each picture read once, and the
+  cells changed from the first one written side by side. Hero + 4 with four poses at 1440p / 8 steps: 249 s -> 197 s
+  on an RTX 5090 (enhancer about 114 s -> 62 s). The ComfyUI-Prompt-Enhancer node pack is no longer needed.
+- Enhancer defaults: thinking on, no length limit (as in the official enhancer).
+- Cells changed from the first one take their pictures in a fixed order - the first cell, the prop, the face cut,
+  the pose mannequin last - so the shared pictures are read once. Cells that go straight to the encoder (45 degrees)
+  keep their tested order.
+- Props: every changed cell is given the prop picture and your prop note word for word (before, it only saw the
+  small prop in the first cell and could mistake it for something else). Your note comes first: when the pose's hand
+  is busy (on the floor), it changes to hold the prop and the rest keeps the pose. A prop that cannot be seen in a
+  pose or angle is left out instead of forced in.
+- The version number shows in one place only, the panel header; the node title is just the name (a workflow saved
+  with an older "... v0.14" title gets the plain title back when it is opened).
+
 ## 0.15 - 2026-12-08
 - New **Setup** page (🧰 in the top bar): every node pack and model the node uses, installed or missing, with a
   Download button for each model (Hugging Face, into the right folder, with progress and cancel), an Install button

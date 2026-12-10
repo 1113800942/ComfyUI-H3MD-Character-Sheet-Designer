@@ -48,7 +48,7 @@ Copyright (C) 2026 YJ · 许可证：AGPL-3.0-or-later（见[许可证](#许可�
 1. 把插件放进 `ComfyUI/custom_nodes/`：
    - 在 `ComfyUI/custom_nodes/` 里执行 `git clone https://github.com/1113800942/ComfyUI-H3MD-Character-Sheet-Designer`，或者
    - 从 Hugging Face 下载压缩包（<https://huggingface.co/yj0942/H3MD-Character-Sheet-Designer>），解压到这里。
-2. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.15.json` 拖进去。
+2. 重启 ComfyUI，把 `example_workflows/H3MD_Character_Sheet_Designer_0.16.json` 拖进去。
 3. 点面板顶栏的 **🧰 环境**。这一页列出本节点用到的所有东西，标出缺哪些，每个缺的项都有按钮：**下载**（模型，从 Hugging Face 下到对应文件夹）、**安装**（节点包，经 ComfyUI 管理器）、**打开页面**（Civitai，需要登录）。装完节点包后重启 ComfyUI。
 
 ### 最少装这些就能跑

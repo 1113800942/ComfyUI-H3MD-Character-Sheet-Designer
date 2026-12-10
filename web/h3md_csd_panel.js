@@ -1425,6 +1425,9 @@ app.registerExtension({
     const configured = nodeType.prototype.onConfigure;
     nodeType.prototype.onConfigure = function () {
       const r = configured?.apply(this, arguments);
+      // 0.16: the version shows only in the panel header (user 2026-12-10); a workflow saved with an older
+      // versioned node title ("... v0.14") gets the plain title back
+      if (typeof this.title === "string" && /\sv\d+(\.\d+)+$/.test(this.title)) this.title = this.title.replace(/\sv\d+(\.\d+)+$/, "");
       if (this._csd) { this._csd.state = { ...DEFAULTS, ...this._csd.readData(), redo: null }; this._csd.write(); this._csd.render(); }
       return r;
     };
