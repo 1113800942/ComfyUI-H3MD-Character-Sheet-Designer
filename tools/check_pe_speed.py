@@ -111,9 +111,7 @@ def static():
             "图3的姿势" in P.POSE_SWAP_ZH.format(p=3) and "图3的姿势" in P.ANGLE45_ZH.format(p=3)
         check(ok20, "S20 pose / angle sentences name the mannequin by its number (图3 after the face cut)")
         check("图2只提供长相" in P.FACE_CUT_ZH.format(n=2), "S21 face-cut sentence names 图2")
-        nodes_src = read(os.path.join(CSD, "nodes.py"))
-        check("pics.insert(1, {\"role\": \"face_cut\"" in nodes_src and "pics.append({\"role\": \"face_cut\"" not in nodes_src,
-              "S21b nodes.py puts the face cut at 图2 (before the mannequin), not last")
+        # (S21b, a text search for where nodes.py puts the face cut, was replaced by S25, which builds every cell)
         hidden = getattr(P, "PROP_HIDDEN_ZH", "")
         check("{n}" in hidden, "S22 prop-invisible rule text exists (PROP_HIDDEN_ZH, with the prop's number)")
         face = {"role": "face", "file": "a.png"}
