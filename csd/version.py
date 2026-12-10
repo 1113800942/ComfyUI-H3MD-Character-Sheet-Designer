@@ -1,5 +1,5 @@
 """The one place the version lives. Node titles, the panel header and the report all read it from here."""
-VERSION = "0.15"
+VERSION = "0.16"
 NAME = "H3MD Character Sheet Designer"
 TAG = "[H3MD CSD]"
 ROUTE = "/h3md_csd"

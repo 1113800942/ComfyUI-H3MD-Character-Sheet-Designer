@@ -106,17 +106,21 @@ def static():
         import importlib
         P = importlib.import_module("csd.prompts")
         check(getattr(P, "DERIVED_ORDER", None) == ("base", "face_cut", "pose"), "S19 DERIVED_ORDER = base, face_cut, pose")
-        check("图3" in P.POSE_SWAP_ZH and "图2的姿势" not in P.POSE_SWAP_ZH, "S20 pose sentence names 图3")
-        check("图2" in P.FACE_CUT_ZH.format(n=2), "S21 face-cut sentence names 图2")
-        for v, s in getattr(P, "ANGLE_DIR_ZH", {}).items():
-            pass
+        # the mannequin sentences take its number ({p}); with the face cut as 图2 the mannequin is 图3
+        ok20 = all("{p}" in t and "图2的姿势" not in t for t in (P.POSE_SWAP_ZH, P.POSE_PLAIN_ZH, P.ANGLE45_ZH)) and \
+            "图3的姿势" in P.POSE_SWAP_ZH.format(p=3) and "图3的姿势" in P.ANGLE45_ZH.format(p=3)
+        check(ok20, "S20 pose / angle sentences name the mannequin by its number (图3 after the face cut)")
+        check("图2只提供长相" in P.FACE_CUT_ZH.format(n=2), "S21 face-cut sentence names 图2")
+        nodes_src = read(os.path.join(CSD, "nodes.py"))
+        check("pics.insert(1, {\"role\": \"face_cut\"" in nodes_src and "pics.append({\"role\": \"face_cut\"" not in nodes_src,
+              "S21b nodes.py puts the face cut at 图2 (before the mannequin), not last")
         hidden = getattr(P, "PROP_HIDDEN_ZH", "")
-        check(bool(hidden), "S22 prop-invisible rule text exists (PROP_HIDDEN_ZH)")
+        check("{n}" in hidden, "S22 prop-invisible rule text exists (PROP_HIDDEN_ZH, with the prop's number)")
         face = {"role": "face", "file": "a.png"}
         prop = {"role": "prop", "file": "p.png", "note": "手上托着香水瓶"}
         with_prop = P.cell_request("full_front", [face, prop])
         without = P.cell_request("full_front", [face])
-        check(hidden in with_prop and hidden not in without, "S23 prop rule only when a prop picture is given")
+        check(hidden.format(n=2) in with_prop and "看不见" not in without, "S23 prop rule only when a prop picture is given")
     except Exception as e:   # the module needs ComfyUI: run with ComfyUI's python
         check(False, "S19-S23 prompts module checks", f"import failed: {e}")
 
@@ -136,7 +140,9 @@ def static():
         for view in ("full_front", "full_45_right", "full_profile_left", "full_back", "bust"):
             for pics in roles:
                 a = old.cell_request(view, pics)
-                b = P.cell_request(view, pics).replace("，" + getattr(P, "PROP_HIDDEN_ZH", "\0"), "")
+                b = P.cell_request(view, pics)
+                for k in range(1, 6):
+                    b = b.replace("，" + getattr(P, "PROP_HIDDEN_ZH", "\0{n}").format(n=k), "")
                 if a != b:
                     diff.append(f"{view} {[r['role'] for r in pics]}")
         check(not diff, "S24 first-cell requests identical to 0.15 (except the prop rule)", "; ".join(diff[:5]))
@@ -149,17 +155,26 @@ def run(run_dir: str, log_path: str):
     log = read(log_path)
     pe_lines = [l for l in log.splitlines() if "[PE]" in l]
     loads = [l for l in pe_lines if "[PE] load" in l]
-    check(len(loads) == 1, "R1 enhancer loaded once in the run", f"{len(loads)} loads")
+    nodes = [l for l in pe_lines if "[PE] node" in l]
+    # the first cell has its own enhancer node (its picture must be drawn before the changed cells are written):
+    # with "unload after use" off the enhancer is loaded once per sheet; with it on, at most once per node
+    unload_on = any("unload=1" in l for l in nodes)
+    check(len(loads) <= max(1, len(nodes)) and (unload_on or len(loads) == 1),
+          "R1 enhancer loaded once per sheet (unload off) / at most once per enhancer node (unload on)",
+          f"{len(loads)} loads, {len(nodes)} nodes, unload={'on' if unload_on else 'off'}")
     unloads = [l for l in pe_lines if "[PE] unload" in l]
-    check(len(unloads) <= 1, "R2 at most one unload in the run", f"{len(unloads)}")
+    check(len(unloads) <= (len(nodes) if unload_on else 0), "R2 unloads only where Settings ask (per node / none)",
+          f"{len(unloads)}")
     cells = [l for l in pe_lines if "[PE] cell" in l]
     check(bool(cells), "R3 every enhanced cell logged", f"{len(cells)} cells")
     check(all("parse_ok=1" in l for l in cells), "R4 every answer parsed", "; ".join(l for l in cells if "parse_ok=1" not in l)[:300])
     check(all("truncated=0" in l for l in cells), "R5 no plan cut short (no limit by default)", warn=True)
     pre = [l for l in pe_lines if "[PE] prefix" in l]
     seqs = [int(m.group(1)) for l in pre for m in [re.search(r"seqs=(\d+)", l)] if m]
-    check(any(s >= 2 for s in seqs), "R6 derived cells written side by side (seqs>=2)",
-          "fallback one by one" if seqs and max(seqs) < 2 else str(seqs), warn=not seqs or max(seqs) < 2)
+    jobs = [int(m.group(1)) for l in nodes for m in [re.search(r"jobs=(\d+)", l)] if m]
+    many = any(j >= 2 for j in jobs)
+    check(not many or any(s >= 2 for s in seqs), "R6 changed cells written side by side (seqs>=2)",
+          f"node jobs {jobs}, prefix seqs {seqs}" + (" - fell back to one by one" if many and seqs and max(seqs) < 2 else ""))
     rd = [l for l in pe_lines if "reread" in l.lower()]
     check(not rd, "R7 no picture read twice for one cell", "; ".join(rd)[:200])
     t = [l for l in pe_lines if "[PE] timing" in l]

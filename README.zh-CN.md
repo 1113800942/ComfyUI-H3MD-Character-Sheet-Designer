@@ -53,7 +53,7 @@ Copyright (C) 2026 YJ · 许可证：AGPL-3.0-or-later（见[许可证](#许可�
 
 ### 最少装这些就能跑
 
-- 节点包：**ComfyUI-Prompt-Enhancer**（还要 llama-cpp-python，见它的说明）和 **comfyui_controlnet_aux**。
+- 节点包：**comfyui_controlnet_aux**。Python 包：**llama-cpp-python**（多模态版，按 CUDA 版本选哪个见 ComfyUI-Prompt-Enhancer 的说明）。0.16 起提示词增强器内置，不再需要装 ComfyUI-Prompt-Enhancer 节点包。
 - 模型：所选速度的底模（2 步 / 25 步用 UC BF16，8 步用 Turbo BF16）、文本编码器、VAE、提示词增强器模型、默认 LoRA、BFS 换身 LoRA、SegFormer 服装模型。
 
 ### 想要更好效果、更多功能再加这些

@@ -43,7 +43,7 @@ CORE = {"CLIPLoader", "CenterCropImages", "EmptyImage", "EmptyLatentImage", "Ima
         "ModelSamplingAuraFlow", "QwenImage21Cache", "SamplerCustom", "StringConcatenate", "TextEncodeQwenImage21",
         "UNETLoader", "VAEDecode", "VAEDecodeTiled", "VAEEncodeTiled", "VAELoader"}
 called = set(re.findall(r'g\.node\("([A-Za-z0-9_]+)"', read("csd/nodes.py") + read("csd/imaging.py")))
-called |= {"QwenImage21PromptEnhancer", "QwenImage21PELoaderGGUF", "DWPreprocessor"}
+called |= {"DWPreprocessor"}   # 0.16: the prompt enhancer is the sheet's own (CSDEnhance)
 for c in sorted(called):
     if c.startswith("CSD") or c in CORE or c == "UnetLoaderGGUF":
         continue

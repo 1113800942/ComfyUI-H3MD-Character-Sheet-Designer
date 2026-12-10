@@ -409,6 +409,7 @@ def _others(pics: list[dict]) -> str:
             # (user 2026-12-05 22:00 / 22:51: "手里拿着" taken out, 图N kept); no note: still named, "图N" (22:59 A;
             # the panel also refuses to run without a note, 22:59 B)
             bits.append(f"图{n}：{note}" if note else f"图{n}")
+            bits.append(PROP_HIDDEN_ZH.format(n=n))   # 0.16 (user 2026-12-09 21:44)
         elif r["role"] == "background":
             bits.append(f"背景用图{n}")
         elif r["role"] == "other":
@@ -430,7 +431,8 @@ FRAME_VIEWS = ("full_front", "full_45_right", "full_profile_left", "full_back")
 # turned cells changed from the base (whole body), the user's own sentences:
 # 45 degrees - the user's sentence and mannequin of 2026-12-05 09:46 (picture 2 = pose library twisting_02),
 # straight to the encoder, no enhancer (user 10:53 / 10:55: follow my writing and my mannequin)
-ANGLE45_ZH = ("图1中的人原有身材不变, 按图2的姿势, 四分之三侧面视角, 全身站立，整个人的头部朝向,脸朝向通通50度,"
+# 0.16: {p} = the mannequin's number (图2, or 图3 when the face cut is 图2 - P.DERIVED_ORDER)
+ANGLE45_ZH = ("图1中的人原有身材不变, 按图{p}的姿势, 四分之三侧面视角, 全身站立，整个人的头部朝向,脸朝向通通50度,"
               "鼻子的中轴线和双腿间中轴线相同, 望向画面外侧(斜前方)不要看镜头, 镜头里人物只能看到侧面")
 ANGLE45_POSE = "twisting_02"
 # pose and side cells changed from the first one: + the face picture cut to hair + face as picture {n} (the last), the
@@ -469,7 +471,15 @@ FIRST_POSE_HEAD_BODY = ("头的转向、倾斜和视线方向照图1中人体模
 FIRST_POSE_KEEP = "保持图1中人体模型的姿势、身体朝向、头的位置和朝向、四肢摆放、{keep}完全不变，写明镜头从人物的哪一侧拍、镜头高低、俯视还是平视。"
 FIRST_POSE_BG = "然后将人物融入图{b}的背景中，图{b}的场景按图1的镜头方向、高低和俯视角度重新呈现，人物和地面的空间关系照图1不变。"
 # a cell changed from the first one with a pose: the user's way of saying it (2026-12-06 03:45 / 03:57 / 03:59)
-POSE_SWAP_ZH = "图1中的人照图2的姿势, 严格保持图2中人偶的姿势不变, 四肢和脸的朝向不变, 身体大小与背景要和谐自然"
+# 0.16: {p} = the mannequin's number. Changed cells take their pictures as P.DERIVED_ORDER says: what every changed
+# cell shares first (图1 the first cell, 图2 the face cut when the cell takes one), the cell's own mannequin last, so
+# the enhancer reads the shared part once (user 2026-12-09 21:37-21:47). Only the numbers changed, not the words.
+DERIVED_ORDER = ("base", "face_cut", "pose")
+POSE_SWAP_ZH = "图1中的人照图{p}的姿势, 严格保持图{p}中人偶的姿势不变, 四肢和脸的朝向不变, 身体大小与背景要和谐自然"
+POSE_PLAIN_ZH = "图1中的人照图{p}的姿势"
+# the prop may be out of sight in a pose or angle (behind the body, hand not shown): then leave it out rather than
+# force it into the picture (user 2026-12-09 21:44); added after the prop's own clause, {n} = the prop's number
+PROP_HIDDEN_ZH = "如果图{n}的道具在这个姿势或角度里看不见，就忽略它，不要硬画出来"
 
 
 def first_pose_request(pics: list[dict]) -> str:
@@ -488,6 +498,7 @@ def first_pose_request(pics: list[dict]) -> str:
         note = (r.get("note") or "").strip()
         if r["role"] == "prop":
             text += f"图{n}：{note}。" if note else f"图{n}。"
+            text += PROP_HIDDEN_ZH.format(n=n) + "。"   # 0.16 (user 2026-12-09 21:44)
         elif r["role"] == "other":
             text += f"加上图{n}的{note or '细节'}。"
     b = next((n for n, r in enumerate(pics, start=1) if r["role"] == "background"), None)

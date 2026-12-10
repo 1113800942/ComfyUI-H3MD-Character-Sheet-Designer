@@ -85,13 +85,53 @@ def plan_sizes(spec: S.SheetSpec) -> dict[str, Any]:
 # pictures - <image1> = the pose mannequin at its own size, <image2> = the character picture at 0.59 MP, <image3>... =
 # the clothing pictures as they are - with the body-swap LoRA, resolution 0, the latent taken from the encoder and
 # the plain sentence of P.pose_swap_prompt. Nothing is drawn first and fed back in.
-# The official prompt enhancer (ComfyUI-Prompt-Enhancer), set as in the user's qwen_image_2_1_图片编辑+官方提示词增强.json:
-# GGUF PE models, thinking on, plan length not limited (user 2026-12-05 01:38), unloaded after each use.
-PE_NODE, PE_LOADER = "QwenImage21PromptEnhancer", "QwenImage21PELoaderGGUF"
-PE_LOADER_SETTINGS = {"T2I GGUF": "qwenimage-pe/pe_t2i_heretic-Q4_K_M.gguf", "I2I GGUF": "qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf",
-                      "Vision Model": "qwenimage-pe/pe_i2i_heretic.mmproj-bf16.gguf", "GPU Offload Layers": -1,
-                      "Context Length": "16384", "System Prompt File": "", "Thinking": True,
-                      "Unload Model After Generation": True, "Plan Tokens": -1}
+# The prompt enhancer: since 0.16 the sheet's own (csd/pe.py, node CSDEnhance) instead of ComfyUI-Prompt-Enhancer's
+# nodes - same GGUF model files (qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf + mmproj), the official system prompt, thinking
+# on and plan length not limited by default (user 2026-12-05 01:38, 2026-12-09 22:30).
+
+
+class _PEJobs:
+    """The CSDEnhance nodes of one sheet. The first cell (and any cell not changed from it) gets its own node; the
+    changed cells share one node, filled in while the graph is built, so they are written side by side. Every
+    single node is told how many cells the shared node will hold, so the enhancer is loaded once at the right
+    size (`reserve`)."""
+
+    def __init__(self, settings: dict):
+        self.settings = dict(settings)
+        self.node, self.jobs, self.slots, self.singles = None, [], [], []
+
+    def _settings(self) -> str:
+        return json.dumps({**self.settings, "reserve": max(1, len(self.jobs))})
+
+    def _refresh(self):
+        for n in self.singles + ([self.node] if self.node is not None else []):
+            n.set_input("settings", self._settings())
+
+    def single(self, g, request: str, imgs: list, cell: int):
+        n = g.node("CSDEnhance", jobs=json.dumps([{"request": request, "images": list(range(1, len(imgs) + 1)),
+                                                    "cell": cell + 1}], ensure_ascii=False),
+                   settings=self._settings(), **{f"image_{k}": v for k, v in enumerate(imgs, start=1)})
+        self.singles.append(n)
+        self._refresh()
+        return n.out(0)
+
+    def add(self, g, request: str, imgs: list, cell: int):
+        if self.node is None:
+            self.node = g.node("CSDEnhance", jobs="[]", settings=self._settings())
+        nums = []
+        for v in imgs:   # a picture several cells use (the first cell, the face cut) goes in once
+            k = next((j for j, s in enumerate(self.slots, start=1) if s == v), 0)
+            if not k:
+                self.slots.append(v)
+                k = len(self.slots)
+                self.node.set_input(f"image_{k}", v)
+            nums.append(k)
+        self.jobs.append({"request": request, "images": nums, "cell": cell + 1})
+        self.node.set_input("jobs", json.dumps(self.jobs, ensure_ascii=False))
+        self._refresh()
+        return self.node.out(len(self.jobs) - 1)
+
+
 SWAP_LORAS = ("bfs_body_swap_v1.0_qwen_2.1.safetensors", "Qwen_2.1 bfs_body_swap_v1.0.safetensors")
 # RunningHub lists no LoRAs and loads the name it is given: its library name for the body-swap LoRA (2026-12-06 11:45)
 RH_SWAP_LORA = "bfs_body_swap_v1.0_qwen_2.1_3252381.safetensors"
@@ -497,14 +537,13 @@ class H3MDCharacterSheetDesigner:
         # cell's pictures; the fixed trigger words go in front of the enhanced prompt ("，"), as in the user's
         # qwen_image_2_1_图片编辑+官方提示词增强.json. No body-swap / outfit LoRA: speed LoRA + the Settings LoRAs only.
         from . import expressions as X
-        if not M.node_available([PE_NODE, PE_LOADER]):
-            raise RuntimeError(f"{TAG} The prompt enhancer nodes are missing: install ComfyUI-Prompt-Enhancer "
-                               f"(Qwen Image 2.1 PE Loader (GGUF) + Qwen Image 2.1 Prompt Enhancer) and the qwenimage-pe "
-                               f"GGUF models (or use the Setup page: 🧰 in the panel's top bar).\n\n{report}")
-        pe_set = {**PE_LOADER_SETTINGS, "Unload Model After Generation": spec.pe_unload,   # Settings (user 02:22, 04:03)
-                  "Plan Tokens": spec.pe_plan, "Thinking": spec.pe_think}
-        pe_model = g.node(PE_LOADER, **pe_set).out(0)
-        report += "\nPrompt enhancer: " + ", ".join(f"{k}={v}" for k, v in pe_set.items() if k != "System Prompt File")
+        # 0.16: the sheet's own enhancer (csd/pe.py) - same model files, system prompt, template and sampling as the
+        # official one; Settings: thinking, plan length (-1 = no limit), unload after use (user 2026-12-09)
+        pe_set = {"seed": spec.seed % 0xFFFFFFFF, "plan": spec.pe_plan, "think": spec.pe_think,
+                  "unload": spec.pe_unload}
+        pe_batch = _PEJobs(pe_set)
+        pe_single = pe_batch.single
+        report += "\nPrompt enhancer: own (csd/pe.py), " + ", ".join(f"{k}={v}" for k, v in pe_set.items())
         up = _Up(g, spec.upscaler, sz["final"][0] / sz["sheet"][0]) if spec.resolution == "4K" \
             else (_Up(g, "vosr2", 1.0) if _detail(spec) else None)
         if not sz["passes"]:
@@ -687,6 +726,15 @@ class H3MDCharacterSheetDesigner:
                     from . import poses as PZ
                     pics.append({"role": "angle", "file": P.ANGLE45_POSE})
                     imgs.append(g.node("CSDLoadLibraryImage", path=PZ.full_path(P.ANGLE45_POSE)).out(0))
+                # 0.16: the pictures every changed cell shares come first, the cell's own one last (P.DERIVED_ORDER):
+                # 图1 the first cell, 图2 the face cut (pose and side cells), then the pose / angle mannequin - so the
+                # enhancer reads the shared part once for all cells (user 2026-12-09 21:37-21:47)
+                if i in cut_cells and face_ref is not None:
+                    if face_cut is None:
+                        face_cut = g.node("CSDFaceCut", image=by_ref[id(face_ref)]).out(0)
+                    pics.insert(1, {"role": "face_cut",
+                                    "file": face_ref.get("file") or face_ref.get("lib_id") or face_ref.get("link")})
+                    imgs.insert(1, face_cut)
             else:
                 pics = P.cell_pictures(refs, pid)
                 if S.VIEWS[c0.view]["framing"] == "detail":
@@ -710,30 +758,28 @@ class H3MDCharacterSheetDesigner:
                     imgs.append(g.node("CSDFrame", **fr).out(0))
                     frame_n = len(imgs)
             # a changed cell with a pose: the whole sentence is "图1中的人照图2的姿势" (user 2026-12-05 05:59)
+            # the pose / angle mannequin's number in this cell (图2 without the face cut, 图3 with it)
+            pn = next((j for j, r in enumerate(pics, start=1) if r["role"] in ("pose", "angle")), 0)
             if no_pe and not derived:   # a close-up: its original sentence, word for word
                 request = P.VIEW_TEXT[c0.view]
             elif derived and no_pe:
-                request = P.ANGLE45_ZH
-            elif derived and pics[-1]["role"] == "angle" and c0.view in P.ANGLE_DIR_ZH:
-                request = "图1中的人照图2的姿势, " + P.ANGLE_DIR_ZH[c0.view]
+                request = P.ANGLE45_ZH.format(p=pn)
+            elif derived and pn and pics[pn - 1]["role"] == "angle" and c0.view in P.ANGLE_DIR_ZH:
+                request = P.POSE_PLAIN_ZH.format(p=pn) + ", " + P.ANGLE_DIR_ZH[c0.view]
             elif derived:
-                # a pose cell: + the head / feet sentence (user 23:47 / 23:48, ②)
                 # a pose cell: the user's sentence (2026-12-06 03:59, replaces the 12-05 23:47 head / feet one)
-                request = (P.POSE_SWAP_ZH if pics[-1]["role"] == "pose"
-                           else "图1中的人照图2的姿势") if len(pics) > 1 else (P.HEAD_TURN_ZH.get(c0.view)
-                                                                     or P.cell_request(c0.view, pics))
+                request = (P.POSE_SWAP_ZH.format(p=pn) if pics[pn - 1]["role"] == "pose"
+                           else P.POSE_PLAIN_ZH.format(p=pn)) if pn else (P.HEAD_TURN_ZH.get(c0.view)
+                                                                         or P.cell_request(c0.view, pics))
             else:
                 request = P.cell_request(draw_view, pics, words=words, extra=(spec.extra_prompt or "").strip(),
                                          frame=frame_n)
-            # a pose cell or a side view changed from the first one: + the face picture cut to hair + face, last
-            # picture, and the user's sentence about it (2026-12-06 21:03-21:20)
+            # a pose cell or a side view changed from the first one: the face picture cut to hair + face is 图2
+            # (inserted above), and the user's sentence about it (2026-12-06 21:03-21:20)
             lora_cell = derived and i in cut_cells
-            if lora_cell and face_ref is not None:
-                if face_cut is None:
-                    face_cut = g.node("CSDFaceCut", image=by_ref[id(face_ref)]).out(0)
-                pics.append({"role": "face_cut", "file": face_ref.get("file") or face_ref.get("lib_id") or face_ref.get("link")})
-                imgs.append(face_cut)
-                request += P.FACE_CUT_ZH.format(n=len(pics))
+            fc = next((j for j, r in enumerate(pics, start=1) if r["role"] == "face_cut"), 0)
+            if fc:
+                request += P.FACE_CUT_ZH.format(n=fc)
             requests.append((i, request))
             # what the enhancer is given (the request and its pictures): a redraw with the same key reuses the saved
             # enhanced prompt and only draws with a new seed (user 2026-12-05 02:48)
@@ -749,13 +795,12 @@ class H3MDCharacterSheetDesigner:
             elif old:
                 text = old
                 reused.append(i + 1)
+            elif derived:
+                # 0.16: the changed cells are enhanced together in one CSDEnhance node (written side by side,
+                # their shared pictures read once); its jobs are filled in as the cells come
+                text = pe_batch.add(g, request, imgs, i)
             else:
-                text = g.node(PE_NODE, **{"Prompt": request, "Task": "Auto (by images)",
-                                          "Seed": spec.seed % 0xFFFFFFFF, "Use Cache": True, "Target Megapixels": 2.5,
-                                          "Aspect Ratio": "Auto (model decides)", "Prompt Count": 1,
-                                          "Output Language": "Auto (official)", "Prompt Enhancement": True,
-                                          "pe_model": pe_model},
-                              **{f"Image {j}": n for j, n in enumerate(imgs, start=1)}).out(0)
+                text = pe_single(g, request, imgs, i)
             prompts[f"prompt_{i + 1}"] = text
             swap_cell = lora_cell   # the pose-cell LoRAs of Settings: pose and side cells (user 2026-12-06 21:20)
             if swap_cell and pose_model is None:
@@ -999,5 +1044,9 @@ class H3MDCharacterSheetDesigner:
                 "keys": dict(st.get("prompt_keys") or {})}, seeds
 
 
-NODE_CLASS_MAPPINGS = {"H3MDCharacterSheetDesigner": H3MDCharacterSheetDesigner, **IM.NODE_CLASS_MAPPINGS}
-NODE_DISPLAY_NAME_MAPPINGS = {"H3MDCharacterSheetDesigner": f"{NAME} v{VERSION}", **IM.NODE_DISPLAY_NAME_MAPPINGS}
+from . import pe as PE   # noqa: E402  (the sheet's own prompt enhancer, 0.16)
+
+NODE_CLASS_MAPPINGS = {"H3MDCharacterSheetDesigner": H3MDCharacterSheetDesigner, **IM.NODE_CLASS_MAPPINGS,
+                       **PE.NODE_CLASS_MAPPINGS}
+NODE_DISPLAY_NAME_MAPPINGS = {"H3MDCharacterSheetDesigner": f"{NAME} v{VERSION}", **IM.NODE_DISPLAY_NAME_MAPPINGS,
+                              **PE.NODE_DISPLAY_NAME_MAPPINGS}

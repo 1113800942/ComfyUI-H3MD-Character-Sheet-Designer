@@ -63,7 +63,9 @@ enhancer). If you already run Qwen Image 2.1 editing in ComfyUI, you have most o
 
 ### Minimum to run
 
-- Node packs: **ComfyUI-Prompt-Enhancer** (with llama-cpp-python, see its README) and **comfyui_controlnet_aux**.
+- Node packs: **comfyui_controlnet_aux**. Python: **llama-cpp-python** (multimodal build, see the
+  ComfyUI-Prompt-Enhancer README for the build that matches your CUDA). Since 0.16 the prompt enhancer is built in;
+  the ComfyUI-Prompt-Enhancer node pack is no longer needed.
 - Models: the base model for your speed (UC BF16 for 2 / 25 steps, Turbo BF16 for 8 steps), the text encoder, the
   VAE, the prompt-enhancer models, the default LoRAs, the BFS body swap LoRA and the SegFormer clothes model.
 
