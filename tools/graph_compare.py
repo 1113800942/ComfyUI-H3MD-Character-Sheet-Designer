@@ -26,6 +26,7 @@ FACE = "h3md_csd/abby-half.png"
 PROP = "h3md_csd/2cbdc08a95c1433f5ac5cb387a23103bd2db1056_2_500x500.jpeg"
 PROP_NOTE = "手上托着香水瓶"
 RULE = "如果图{n}的道具在这个姿势或角度里看不见，就忽略它，不要硬画出来"
+FIRST = "道具怎么拿以图{n}的说明为准，姿势里那只手如果在撑地或做别的，就改成拿道具，其他部位照姿势不变"
 
 
 def scenarios(poses: list[str]) -> list[tuple[str, dict]]:
@@ -187,7 +188,7 @@ def compare():
                 if len(yimgs) < 2 or yimgs[1] != prop_lab:
                     fails.append(f"{where}: changed cell without the prop picture as 图2: {yimgs}")
                 else:
-                    clause = f"，图2：{PROP_NOTE}，" + RULE.format(n=2)
+                    clause = f"，图2：{PROP_NOTE}，" + FIRST.format(n=2) + "，" + RULE.format(n=2)
                     if not yreq.endswith(clause):
                         fails.append(f"{where}: changed cell without the user's prop note + rule at the end: {yreq}")
                     yreq = yreq[: -len(clause)] if yreq.endswith(clause) else yreq

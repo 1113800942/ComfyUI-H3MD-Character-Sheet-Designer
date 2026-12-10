@@ -419,8 +419,19 @@ def _others(pics: list[dict]) -> str:
 
 def prop_clauses(pics: list[dict]) -> str:
     """0.16: the prop clauses alone (the user's note word for word + the hidden-prop rule), numbered by where each
-    prop picture sits in this cell's pictures - for the changed cells the enhancer writes (user 2026-12-10 00:31)."""
-    return _others([r if r["role"] == "prop" else {"role": "-"} for r in pics])
+    prop picture sits in this cell's pictures - for the changed cells the enhancer writes (user 2026-12-10 00:31).
+    With a note, the user's way of holding it comes first and the pose gives way (user 2026-12-10 00:36-00:40: a
+    prop is put in to be used; squatting with both hands on the floor becomes one hand on the floor, one holding it)."""
+    bits = []
+    for n, r in enumerate(pics, start=1):
+        if r["role"] != "prop":
+            continue
+        note = (r.get("note") or "").strip()
+        bits.append(f"图{n}：{note}" if note else f"图{n}")
+        if note:
+            bits.append(PROP_FIRST_ZH.format(n=n))
+        bits.append(PROP_HIDDEN_ZH.format(n=n))
+    return ("，" + "，".join(bits)) if bits else ""
 
 
 # head turns changed from the first cell (user 2026-12-05 06:47): the whole sentence, no clothing or background
@@ -486,6 +497,8 @@ POSE_PLAIN_ZH = "图1中的人照图{p}的姿势"
 # the prop may be out of sight in a pose or angle (behind the body, hand not shown): then leave it out rather than
 # force it into the picture (user 2026-12-09 21:44); added after the prop's own clause, {n} = the prop's number
 PROP_HIDDEN_ZH = "如果图{n}的道具在这个姿势或角度里看不见，就忽略它，不要硬画出来"
+# changed cells with a prop note: who wins when the pose and the note want the same hand (user 2026-12-10 00:40)
+PROP_FIRST_ZH = "道具怎么拿以图{n}的说明为准，姿势里那只手如果在撑地或做别的，就改成拿道具，其他部位照姿势不变"
 
 
 def first_pose_request(pics: list[dict]) -> str:
