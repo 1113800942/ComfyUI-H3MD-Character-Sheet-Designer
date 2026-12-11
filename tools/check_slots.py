@@ -101,6 +101,9 @@ check(D.need(uc, "8") == "optional" and D.need(uc, "2") == "required" and D.need
       "UC base model: required at 2 / 25 steps only")
 rows8 = {r["id"]: r for r in D.status({}, S.default_loras(), "8")}
 check(rows8["unet_uc"]["need"] == "optional" and rows8["unet_turbo"]["need"] == "required", "8 steps: UC optional, Turbo required")
+rows2 = {r["id"]: r for r in D.status({}, S.default_loras(), "2")}
+check(rows2["unet_turbo"]["need"] == "optional" and rows2["unet_uc"]["need"] == "required", "2 steps: Turbo optional, 2/25 base required")
+check("UC" not in D.by_id("unet_uc")["name"], "the 2/25-step row is named by its job, not by one model (official base works too)")
 
 # 6. old saves: the body swap row is still known (dep/role filled in once, from the name it was saved with)
 sp, _ = S.parse_payload(json.dumps({"loras": [{"file": "Qwen_2.1 bfs_body_swap_v1.0.safetensors", "cells": "pose"}]}))

@@ -12,7 +12,8 @@
 - Slots a sheet cannot run without stop the run with a red message: base model, text encoder, VAE, enhancer model and
   its vision part, and the body swap LoRA when there are pose or side cells. The face-cut model is a hint only: when
   its slot is empty, pose and side cells are drawn without the cut face picture and the report says so.
-- The UC base model is required only when 2 or 25 steps is picked; at 8 steps it is optional.
+- Each base model is required only at its own speeds: the 2 / 25-step base model only when 2 or 25 steps is picked
+  (UC recommended, the official base model works too), the 8-step base model only at 8 steps.
 - The text-only enhancer model (pe_t2i, 5.9 GB) is no longer listed as required - it has not been used since 0.16.
 
 ## 0.16 - 2026-12-10

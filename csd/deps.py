@@ -64,13 +64,16 @@ DEPS: list[dict[str, Any]] = [
     # ---------------------------------------------------------------- base models
     # need_tiers (user 2026-12-10): required only when the node is set to one of these speeds, optional otherwise
     {"id": "unet_uc", "kind": "model", "need": "required", "need_tiers": ["2", "25"], "how": "hf", "folder": "diffusion_models",
-     "name": "Qwen Image 2.1 Uncensored BF16", "hf": "dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor",
+     "name": "Base model for 2 / 25 steps", "hf": "dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor",
      "files": [(S.MODEL_SLOTS["uc"]["default"], S.MODEL_SLOTS["uc"]["default"])], "size": 14230286176, "slots": ["unet_uc"],
-     "use": "Base model for 2 steps and 25 steps (needed only when one of those speeds is picked)."},
-    {"id": "unet_turbo", "kind": "model", "need": "required", "how": "hf", "folder": "diffusion_models",
-     "name": "Qwen Image 2.1 Turbo BF16", "hf": "Comfy-Org/Qwen-Image-2.1",
+     "use": "Needed only when 2 or 25 steps is picked. Recommended: Qwen Image 2.1 Uncensored BF16; the official Qwen "
+            "Image 2.1 base model or any other Qwen Image 2.1 base model works too."},
+    {"id": "unet_turbo", "kind": "model", "need": "required", "need_tiers": ["8"], "how": "hf", "folder": "diffusion_models",
+     "name": "Base model for 8 steps", "hf": "Comfy-Org/Qwen-Image-2.1",
      "files": [(S.MODEL_SLOTS["turbo"]["default"], "diffusion_models/" + S.MODEL_SLOTS["turbo"]["default"])],
-     "size": 14230280616, "slots": ["unet_turbo"], "use": "Base model for 8 steps (the default speed)."},
+     "size": 14230280616, "slots": ["unet_turbo"],
+     "use": "Needed only when 8 steps (the default speed) is picked. Recommended: Qwen Image 2.1 Turbo BF16; any other "
+            "Qwen Image 2.1 turbo base model works too."},
     {"id": "clip", "kind": "model", "need": "required", "how": "hf", "folder": "text_encoders",
      "name": "Qwen3-VL 8B Heretic INT8 (text encoder)", "hf": "craftingmod/Qwen3-VL-8B-Heretic-INT8",
      "files": [("qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors", "qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors")],
