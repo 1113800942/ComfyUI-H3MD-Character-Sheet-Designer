@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.17 - 2026-12-10
+- **Every model is a slot.** Base models, text encoder, VAE, LoRAs, the body swap LoRA, the prompt enhancer models,
+  the face-cut model, SeedVR2 and the H3 video VAE: put any file in each slot - another name, a newer version (body
+  swap 1.5, 3.0 ...), int8, GGUF, a merge, your own fine-tune. Nothing checks names, versions or hashes any more.
+- **Setup page** checks the slots of the node it is opened from: a slot is fine when the file you picked exists. A
+  missing item can be downloaded (recommended file) or filled with a file you already have, right there. LoRAs you
+  switched off show as "off", not as missing. Fixes LoRAs placed by hand being shown as missing because their file
+  name differed from the official one.
+- Above each slot: the recommended file and where to get it - a hint, any file works.
+- Slots a sheet cannot run without stop the run with a red message: base model, text encoder, VAE, enhancer model and
+  its vision part, and the body swap LoRA when there are pose or side cells. The face-cut model is a hint only: when
+  its slot is empty, pose and side cells are drawn without the cut face picture and the report says so.
+- Each base model is required only at its own speeds: the 2 / 25-step base model only when 2 or 25 steps is picked
+  (UC recommended, the official base model works too), the 8-step base model only at 8 steps.
+- The text-only enhancer model (pe_t2i, 5.9 GB) is no longer listed as required - it has not been used since 0.16.
+
 ## 0.16 - 2026-12-10
 - **Faster prompt enhancer, built in.** The sheet now runs the Qwen Image 2.1 prompt enhancer itself (same
   llama-cpp-python and the same official enhancer models): loaded once per sheet, each picture read once, and the

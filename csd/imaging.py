@@ -766,36 +766,27 @@ class CSDRGB:
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": {"image": ("IMAGE",)}}
+        return {"required": {"image": ("IMAGE",)}, "optional": {"folder": ("STRING", {"default": ""})}}
 
     RETURN_TYPES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = INTERNAL
 
-    def run(self, image):
+    def run(self, image, folder=""):
         return (image[..., :3].contiguous(),)
 
 
 # the hair + face cut of the face picture (user 2026-12-06 20:40 / 21:25): the SegFormer B2 clothes model
 # (mattmdjaga/segformer_b2_clothes, NVIDIA non-commercial licence - not shipped, the user downloads it like a LoRA)
-FACE_CUT_DIRS = ("segformer_b2_clothes", "RMBG/segformer_clothes")   # under models/; the second = ComfyUI-RMBG's copy
 FACE_CUT_LINK = "https://huggingface.co/mattmdjaga/segformer_b2_clothes"
 FACE_CUT_FILES = ("config.json", "model.safetensors")
 _FACE_CUT = {}
 
 
-def face_cut_dir() -> str | None:
-    """The folder of the SegFormer clothes model under models/, or None when it is not there."""
-    try:
-        import folder_paths
-        base = folder_paths.models_dir
-    except Exception:
-        return None
-    for d in FACE_CUT_DIRS:
-        p = os.path.join(base, *d.split("/"))
-        if all(os.path.isfile(os.path.join(p, f)) for f in FACE_CUT_FILES):
-            return p
-    return None
+def face_cut_dir(folder: str | None = None) -> str | None:
+    """The SegFormer clothes model in its slot (0.17: the folder the user picked, else the first default there)."""
+    from . import models as M
+    return M.slot_file("face_cut", {"face_cut": folder} if folder else None)
 
 
 class CSDFaceCut:
@@ -804,16 +795,16 @@ class CSDFaceCut:
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": {"image": ("IMAGE",)}}
+        return {"required": {"image": ("IMAGE",)}, "optional": {"folder": ("STRING", {"default": ""})}}
 
     RETURN_TYPES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = INTERNAL
 
-    def run(self, image):
+    def run(self, image, folder=""):
         import torch
         import torch.nn.functional as F
-        d = face_cut_dir()
+        d = face_cut_dir(folder or None)
         if d is None:
             raise RuntimeError(f"{TAG} The hair + face cut needs the SegFormer clothes model: download config.json "
                                f"and model.safetensors from {FACE_CUT_LINK} into models/segformer_b2_clothes/ (or use the Setup page: 🧰 in the panel's top bar)")

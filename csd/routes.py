@@ -45,7 +45,8 @@ def register_routes():
 
     @routes.get(f"{ROUTE}/models")
     async def model_status(request):
-        return web.json_response(M.status_for_panel())
+        from . import deps as D
+        return web.json_response({**M.status_for_panel(), "recommended": D.recommended()})
 
     @routes.get(f"{ROUTE}/deps")
     async def deps_status(request):
@@ -54,7 +55,23 @@ def register_routes():
         from . import deps as D
         from . import download as DL
         rows = await asyncio.get_running_loop().run_in_executor(None, D.status)
-        return web.json_response({"items": rows, "jobs": DL.progress()})
+        return web.json_response({"items": rows, "jobs": DL.progress(), "recommended": D.recommended()})
+
+    @routes.post(f"{ROUTE}/deps/status")
+    async def deps_status_for(request):
+        """0.17: the Setup page for the slots of the node it is opened from (its Settings: models, loras)."""
+        import asyncio
+        from . import deps as D
+        from . import download as DL
+        body = await request.json()
+        models = {k: str(v) for k, v in (body.get("models") or {}).items() if isinstance(v, str)}
+        loras = None
+        if isinstance(body.get("loras"), list):
+            spec, _ = S.parse_payload(json.dumps({"loras": body["loras"]}))
+            loras = spec.loras
+        speed = str(body["speed"]) if str(body.get("speed", "")) in S.SPEEDS else S.DEFAULT_SPEED
+        rows = await asyncio.get_running_loop().run_in_executor(None, D.status, models, loras, speed)
+        return web.json_response({"items": rows, "jobs": DL.progress(), "recommended": D.recommended()})
 
     @routes.post(f"{ROUTE}/deps/download")
     async def deps_download(request):

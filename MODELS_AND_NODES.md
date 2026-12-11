@@ -1,7 +1,11 @@
-# Models and node packs - H3MD Character Sheet Designer 0.16
+# Models and node packs - H3MD Character Sheet Designer 0.17
 
 Everything this node uses that is not in the package. The **Setup** page in the panel (🧰 button) checks all of
 it and has a Download / Install button for each missing item. Written from `csd/deps.py`.
+
+Every model is a **slot**: the file names below are the recommended files, not a requirement. Any file works
+in its slot (another name, a newer version, int8, GGUF, a merge, your own fine-tune) - pick it in Settings or
+on the Setup page.
 
 Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.
 
@@ -22,17 +26,16 @@ Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.
 
 | File | Need | Folder | Size | Download | What it is for |
 |---|---|---|---|---|---|
-| `qwen-image-2.1-UC-BF16_bf16.safetensors` | required | `diffusion_models` | 14.2 GB | [dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor](https://huggingface.co/dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor/blob/main/qwen-image-2.1-UC-BF16_bf16.safetensors) | Base model for 2 steps and 25 steps. |
-| `qwen_image_2.1_turbo_bf16.safetensors` | required | `diffusion_models` | 14.2 GB | [Comfy-Org/Qwen-Image-2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1/blob/main/diffusion_models/qwen_image_2.1_turbo_bf16.safetensors) | Base model for 8 steps (the default speed). |
+| `qwen-image-2.1-UC-BF16_bf16.safetensors` | required at 2 / 25 steps | `diffusion_models` | 14.2 GB | [dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor](https://huggingface.co/dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor/blob/main/qwen-image-2.1-UC-BF16_bf16.safetensors) | Needed only when 2 or 25 steps is picked. Recommended: Qwen Image 2.1 Uncensored BF16; the official Qwen Image 2.1 base model or any other Qwen Image 2.1 base model works too. |
+| `qwen_image_2.1_turbo_bf16.safetensors` | required at 8 steps | `diffusion_models` | 14.2 GB | [Comfy-Org/Qwen-Image-2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1/blob/main/diffusion_models/qwen_image_2.1_turbo_bf16.safetensors) | Needed only when 8 steps (the default speed) is picked. Recommended: Qwen Image 2.1 Turbo BF16; any other Qwen Image 2.1 turbo base model works too. |
 | `qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors` | required | `text_encoders` | 11.0 GB | [craftingmod/Qwen3-VL-8B-Heretic-INT8](https://huggingface.co/craftingmod/Qwen3-VL-8B-Heretic-INT8/blob/main/qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors) | Text encoder. The official qwen3vl_8b_int8_convrot.safetensors (Comfy-Org/Qwen-Image-2.1) also works. |
 | `qwen_image_2.1_vae_bf16.safetensors` | required | `vae` | 676 MB | [Comfy-Org/Qwen-Image-2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1/blob/main/vae/qwen_image_2.1_vae_bf16.safetensors) | VAE. |
 | `pytorch_lora_weights_v1_5.safetensors` | optional | `loras` | 67 MB | [linoyts/Qwen-Image-2.1-DMD2-2steps](https://huggingface.co/linoyts/Qwen-Image-2.1-DMD2-2steps/blob/main/pytorch_lora_weights_v1_5.safetensors) | Needed for the 2-step speed only. |
 | `qwen2-1-detailer-v1-elusarcas.safetensors` | required | `loras` | - | [civitai.com/models/2956730](https://civitai.com/models/2956730) | Default LoRA (0.6) at every speed. Civitai: download it on the page and put it in models/loras. |
 | `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors` | required | `loras` | - | [civitai.com/models/2955448](https://civitai.com/models/2955448) | Default LoRA (-2) at every speed. Civitai (sign-in needed): download it on the page into models/loras. |
 | `qwen-image-2.1-uncensored-lora.safetensors` | required | `loras` | 34 MB | [KasugaiSakura/Qwen-Image-2.1-Uncensored-Abenzerps-GGUF](https://huggingface.co/KasugaiSakura/Qwen-Image-2.1-Uncensored-Abenzerps-GGUF/blob/main/qwen-image-2.1-uncensored-lora.safetensors) | Default LoRA at 8 steps (1.0). |
-| `bfs_body_swap_v1.0_qwen_2.1.safetensors` | required | `loras` | 210 MB | [Alissonerdx/BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/bfs_body_swap_v1.0_qwen_2.1.safetensors) | Pose and side cells. A run with such cells stops without it. |
+| `bfs_body_swap_v1.0_qwen_2.1.safetensors` | required | `loras` | 210 MB | [Alissonerdx/BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/bfs_body_swap_v1.0_qwen_2.1.safetensors) | Pose and side cells: the body swap slot (any version). A run with such cells stops when it is empty. |
 | `Qwen2.1_Anime_consistency.safetensors` | optional | `loras` | 168 MB | [WarmBloodAban/Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs/blob/main/Qwen2.1_Anime_consistency.safetensors) | Pose and side cells (skipped when missing). |
-| `pe_t2i_heretic-Q4_K_M.gguf` | required | `models/LLM/qwenimage-pe` | 5.9 GB | [pottokao/Qwen-Image-2.1-PE-T2I-Heretic-GGUF](https://huggingface.co/pottokao/Qwen-Image-2.1-PE-T2I-Heretic-GGUF/blob/main/pe_t2i_heretic-Q4_K_M.gguf) | Prompt enhancer model (text). |
 | `pe_i2i_heretic-Q4_K_M.gguf` | required | `models/LLM/qwenimage-pe` | 6.8 GB | [pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF](https://huggingface.co/pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF/blob/main/pe_i2i_heretic-Q4_K_M.gguf) | Prompt enhancer model (with pictures) and its vision part. |
 | `pe_i2i_heretic.mmproj-bf16.gguf` | required | `models/LLM/qwenimage-pe` |  | [pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF](https://huggingface.co/pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF/blob/main/pe_i2i_heretic.mmproj-bf16.gguf) |  |
 | `config.json` | required | `models/segformer_b2_clothes` | 109 MB | [mattmdjaga/segformer_b2_clothes](https://huggingface.co/mattmdjaga/segformer_b2_clothes/blob/main/config.json) | Cuts the face picture to hair + face for pose and side cells. |

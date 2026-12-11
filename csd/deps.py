@@ -5,8 +5,9 @@ it by tools/write_models_list.py) and by the release check (tools/check_release.
 Rule (user 2026-12-08): every released node ships a download list of every model, LoRA and third-party node pack it
 uses: official file name, link, folder, size, required or optional, what it is for.
 
-Every name here is the official file name as it is downloaded. Files the user renamed locally are found through
-spec.LORA_ALIASES / the alternatives list, never written into anything shipped.
+Every name here is the official file name as it is downloaded - what the download button saves and what an empty
+slot starts with. 0.17 (user 2026-12-10): a row is never checked by its name. Each model row is a slot (models.SLOTS,
+or a row of the LoRA list); it is filled when the file the user picked in it exists, whatever its name or version.
 """
 from __future__ import annotations
 
@@ -61,70 +62,73 @@ DEPS: list[dict[str, Any]] = [
      "name": "ComfyUI-GGUF", "repo": "https://github.com/city96/ComfyUI-GGUF", "classes": [M.GGUF_LOADER],
      "use": "Only if you pick a GGUF base model in Settings (for small graphics cards)."},
     # ---------------------------------------------------------------- base models
-    {"id": "unet_uc", "kind": "model", "need": "required", "how": "hf", "folder": "diffusion_models",
-     "name": "Qwen Image 2.1 Uncensored BF16", "hf": "dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor",
-     "files": [(S.MODEL_SLOTS["uc"]["default"], S.MODEL_SLOTS["uc"]["default"])], "size": 14230286176,
-     "use": "Base model for 2 steps and 25 steps."},
-    {"id": "unet_turbo", "kind": "model", "need": "required", "how": "hf", "folder": "diffusion_models",
-     "name": "Qwen Image 2.1 Turbo BF16", "hf": "Comfy-Org/Qwen-Image-2.1",
+    # need_tiers (user 2026-12-10): required only when the node is set to one of these speeds, optional otherwise
+    {"id": "unet_uc", "kind": "model", "need": "required", "need_tiers": ["2", "25"], "how": "hf", "folder": "diffusion_models",
+     "name": "Base model for 2 / 25 steps", "hf": "dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor",
+     "files": [(S.MODEL_SLOTS["uc"]["default"], S.MODEL_SLOTS["uc"]["default"])], "size": 14230286176, "slots": ["unet_uc"],
+     "use": "Needed only when 2 or 25 steps is picked. Recommended: Qwen Image 2.1 Uncensored BF16; the official Qwen "
+            "Image 2.1 base model or any other Qwen Image 2.1 base model works too."},
+    {"id": "unet_turbo", "kind": "model", "need": "required", "need_tiers": ["8"], "how": "hf", "folder": "diffusion_models",
+     "name": "Base model for 8 steps", "hf": "Comfy-Org/Qwen-Image-2.1",
      "files": [(S.MODEL_SLOTS["turbo"]["default"], "diffusion_models/" + S.MODEL_SLOTS["turbo"]["default"])],
-     "size": 14230280616, "use": "Base model for 8 steps (the default speed)."},
+     "size": 14230280616, "slots": ["unet_turbo"],
+     "use": "Needed only when 8 steps (the default speed) is picked. Recommended: Qwen Image 2.1 Turbo BF16; any other "
+            "Qwen Image 2.1 turbo base model works too."},
     {"id": "clip", "kind": "model", "need": "required", "how": "hf", "folder": "text_encoders",
      "name": "Qwen3-VL 8B Heretic INT8 (text encoder)", "hf": "craftingmod/Qwen3-VL-8B-Heretic-INT8",
      "files": [("qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors", "qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors")],
-     "any_of": S.TEXT_ENCODERS, "size": 10979853342,
+     "any_of": S.TEXT_ENCODERS, "size": 10979853342, "slots": ["clip"],   # any_of: listed in MODELS_AND_NODES only
      "use": "Text encoder. The official qwen3vl_8b_int8_convrot.safetensors (Comfy-Org/Qwen-Image-2.1) also works."},
     {"id": "vae", "kind": "model", "need": "required", "how": "hf", "folder": "vae",
      "name": "Qwen Image 2.1 VAE", "hf": "Comfy-Org/Qwen-Image-2.1",
-     "files": [(S.VAE, "vae/" + S.VAE)], "size": 676000000, "use": "VAE."},
+     "files": [(S.VAE, "vae/" + S.VAE)], "size": 676000000, "slots": ["vae"], "use": "VAE."},
     # ---------------------------------------------------------------- LoRAs
     {"id": "lora_2step", "kind": "model", "need": "optional", "how": "hf", "folder": "loras",
      "name": "Qwen Image 2.1 DMD2 2-step LoRA v1.5", "hf": "linoyts/Qwen-Image-2.1-DMD2-2steps",
      "files": [(S.SPEEDS["2"]["step_lora"], S.SPEEDS["2"]["step_lora"])], "size": 67100000,
-     "use": "Needed for the 2-step speed only."},
-    {"id": "lora_detailer", "kind": "model", "need": "required", "how": "link", "folder": "loras",
+     "slots": ["step_lora_2"], "use": "Needed for the 2-step speed only."},
+    {"id": "lora_detailer", "kind": "model", "lora_row": True, "need": "required", "how": "link", "folder": "loras",
      "name": "Elusarcas Qwen 2.1 Detail Enhancer", "link": "https://civitai.com/models/2956730",
      "files": [(S.FIXED_LORAS[0][0], None)], "size": None,
      "use": "Default LoRA (0.6) at every speed. Civitai: download it on the page and put it in models/loras."},
-    {"id": "lora_lowres", "kind": "model", "need": "required", "how": "link", "folder": "loras",
+    {"id": "lora_lowres", "kind": "model", "lora_row": True, "need": "required", "how": "link", "folder": "loras",
      "name": "Qwen Image 2.1 Low Resolution Slider", "link": "https://civitai.com/models/2955448",
      "files": [(S.FIXED_LORAS[1][0], None)], "size": None,
      "use": "Default LoRA (-2) at every speed. Civitai (sign-in needed): download it on the page into models/loras."},
-    {"id": "lora_uncensored", "kind": "model", "need": "required", "how": "hf", "folder": "loras",
+    {"id": "lora_uncensored", "kind": "model", "lora_row": True, "need": "required", "how": "hf", "folder": "loras",
      "name": "Qwen Image 2.1 Uncensored LoRA", "hf": "KasugaiSakura/Qwen-Image-2.1-Uncensored-Abenzerps-GGUF",
      "files": [("qwen-image-2.1-uncensored-lora.safetensors", "qwen-image-2.1-uncensored-lora.safetensors")],
      "size": 33600000, "use": "Default LoRA at 8 steps (1.0)."},
-    {"id": "lora_bfs", "kind": "model", "need": "required", "how": "hf", "folder": "loras",
+    {"id": "lora_bfs", "kind": "model", "lora_row": True, "need": "required", "how": "hf", "folder": "loras",
      "name": "BFS body swap LoRA (Qwen 2.1)", "hf": "Alissonerdx/BFS-Best-Face-Swap",
      "files": [(S.POSE_LORA_FILES[0], S.POSE_LORA_FILES[0])], "size": 209753576,
-     "use": "Pose and side cells. A run with such cells stops without it."},
-    {"id": "lora_anime", "kind": "model", "need": "optional", "how": "hf", "folder": "loras",
+     "use": "Pose and side cells: the body swap slot (any version). A run with such cells stops when it is empty."},
+    {"id": "lora_anime", "kind": "model", "lora_row": True, "need": "optional", "how": "hf", "folder": "loras",
      "name": "Qwen 2.1 Anime consistency LoRA", "hf": "WarmBloodAban/Qwen-Image-2.1-LoRAs",
      "files": [(S.POSE_LORA_FILES[1], S.POSE_LORA_FILES[1])], "size": 167830408,
      "use": "Pose and side cells (skipped when missing)."},
     # ---------------------------------------------------------------- other models
-    {"id": "pe_t2i", "kind": "model", "need": "required", "how": "hf", "folder": "models/LLM/qwenimage-pe",
-     "name": "Prompt enhancer T2I (Heretic GGUF)", "hf": "pottokao/Qwen-Image-2.1-PE-T2I-Heretic-GGUF",
-     "files": [("pe_t2i_heretic-Q4_K_M.gguf", "pe_t2i_heretic-Q4_K_M.gguf")], "size": 5890000000,
-     "use": "Prompt enhancer model (text)."},
+    # (0.17: the text-only enhancer model was listed as required but is not used since 0.16 - dropped)
     {"id": "pe_i2i", "kind": "model", "need": "required", "how": "hf", "folder": "models/LLM/qwenimage-pe",
      "name": "Prompt enhancer I2I (Heretic GGUF)", "hf": "pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF",
      "files": [("pe_i2i_heretic-Q4_K_M.gguf", "pe_i2i_heretic-Q4_K_M.gguf"),
                ("pe_i2i_heretic.mmproj-bf16.gguf", "pe_i2i_heretic.mmproj-bf16.gguf")], "size": 6812000000,
+     "folders": ["models/LLM/qwenimage-pe", "models/LLM/qwenimage-pe"], "slots": ["pe_model", "pe_mmproj"],
      "use": "Prompt enhancer model (with pictures) and its vision part."},
     {"id": "segformer", "kind": "model", "need": "required", "how": "hf", "folder": "models/segformer_b2_clothes",
      "name": "SegFormer B2 clothes", "hf": "mattmdjaga/segformer_b2_clothes",
      "files": [("config.json", "config.json"), ("model.safetensors", "model.safetensors")], "size": 109494963,
-     "check": "segformer", "use": "Cuts the face picture to hair + face for pose and side cells."},
+     "slots": ["face_cut"], "use": "Cuts the face picture to hair + face for pose and side cells."},
     {"id": "seedvr2_models", "kind": "model", "need": "optional", "how": "hf", "folder": None,
      "name": "SeedVR2 3B INT8 + VAE", "hf": "Comfy-Org/SeedVR2",
      "files": [("seedvr2_3b_int8_convrot.safetensors", "diffusion_models/seedvr2_3b_int8_convrot.safetensors"),
                ("seedvr2_ema_vae_fp16.safetensors", "vae/seedvr2_ema_vae_fp16.safetensors")],
-     "folders": ["diffusion_models", "vae"], "size": 4000000000, "use": "4K with SeedVR2 only."},
+     "folders": ["diffusion_models", "vae"], "size": 4000000000, "slots": ["seedvr2_dit", "seedvr2_vae"],
+     "use": "4K with SeedVR2 only."},
     {"id": "h3vae", "kind": "model", "need": "optional", "how": "hf", "folder": "vae",
      "name": "MiniMax H3 video VAE", "hf": "Comfy-Org/MiniMax-H3",
      "files": [("minimax_h3_video_vae_fp16.safetensors", "vae/minimax_h3_video_vae_fp16.safetensors")],
-     "size": 5207808496, "check": "h3vae", "use": "H3 RefMod export only (with ComfyUI-MiniMaxH3Mod)."},
+     "size": 5207808496, "slots": ["h3vae"], "use": "H3 RefMod export only (with ComfyUI-MiniMaxH3Mod)."},
     {"id": "liveportrait", "kind": "model", "need": "optional", "how": "auto", "folder": "models/liveportrait",
      "name": "LivePortrait weights", "link": "https://huggingface.co/Kijai/LivePortrait_safetensors",
      "files": [], "size": None, "use": "Expressions on cells. Downloaded by this node on first use."},
@@ -169,68 +173,92 @@ def target_dir(d: dict, i: int = 0) -> str | None:
 
 
 def _llm_roots() -> list[str]:
-    """Every folder ComfyUI-Prompt-Enhancer searches for its models: the LLM paths, then models/LLM."""
-    try:
-        import folder_paths
-    except Exception:
-        return []
-    try:
-        roots = list(folder_paths.get_folder_paths("LLM"))
-    except Exception:
-        roots = []
-    local = os.path.join(folder_paths.models_dir, "LLM")
-    return roots + ([local] if local not in roots else [])
+    return M.llm_roots()
 
 
 def _file_present(d: dict, i: int, name: str) -> bool:
+    """Only for a row without a slot: the file a download put in place."""
     kind = (d.get("folders") or [d.get("folder")] * len(d["files"]))[i]
-    if kind and not kind.startswith("models/"):
-        if kind == "loras":
-            return M.find_lora(name) is not None
-        if kind == "diffusion_models":
-            return M._find_any(M.UNET_KINDS, name) is not None
-        if kind == "text_encoders":
-            return M._find_any(["text_encoders", "clip"], name) is not None
-        return M._find(kind, name) is not None
-    if kind and kind.startswith("models/LLM/"):
-        sub = kind.split("/", 2)[2]
-        return any(os.path.isfile(os.path.join(r, sub, name)) for r in _llm_roots())
     t = target_dir(d, i)
     return bool(t) and os.path.isfile(os.path.join(t, name))
 
 
-def installed(d: dict) -> bool:
+def _lora_row(d: dict, loras: list[dict]) -> tuple[int, dict | None]:
+    return next(((i, l) for i, l in enumerate(loras) if l.get("dep") == d["id"]), (-1, None))
+
+
+def state(d: dict, models: dict[str, str] | None = None, loras: list[dict] | None = None) -> str:
+    """ok / missing / off (a LoRA row the user switched off or removed). Slots, never names (0.17)."""
     if d["kind"] == "node":
         if d.get("check") == "poseatlas":
             from . import atlas
-            return atlas.atlas_dir() is not None
-        return M.node_available(d["classes"]) or any(M.node_available(a) for a in d.get("alt", []))
+            return "ok" if atlas.atlas_dir() is not None else "missing"
+        ok = M.node_available(d["classes"]) or any(M.node_available(a) for a in d.get("alt", []))
+        return "ok" if ok else "missing"
     if d["kind"] == "python":
         try:
-            return importlib.util.find_spec(d["module"]) is not None
+            return "ok" if importlib.util.find_spec(d["module"]) is not None else "missing"
         except Exception:
-            return False
-    if d.get("check") == "h3vae":
-        return M.h3_video_vae() is not None
-    if d.get("check") == "segformer":
-        from . import imaging as IM
-        return IM.face_cut_dir() is not None
+            return "missing"
+    if d.get("lora_row"):
+        _, row = _lora_row(d, S.default_loras() if loras is None else loras)
+        if row is None or row.get("on") is False:
+            return "off"
+        return "ok" if M.find_lora(row["file"]) else "missing"
+    if d.get("slots"):
+        return "ok" if all(M.slot_file(k, models) for k in d["slots"]) else "missing"
     if d.get("how") == "auto" and not d["files"]:
-        return True
-    if d.get("any_of"):
-        return any(M._find_any(["text_encoders", "clip"], n) for n in d["any_of"])
-    return all(_file_present(d, i, f) for i, (f, _) in enumerate(d["files"]))
+        return "ok"
+    return "ok" if all(_file_present(d, i, f) for i, (f, _) in enumerate(d["files"])) else "missing"
 
 
-def status() -> list[dict[str, Any]]:
-    """The Setup page's rows."""
+def installed(d: dict, models: dict[str, str] | None = None, loras: list[dict] | None = None) -> bool:
+    return state(d, models, loras) != "missing"
+
+
+def need(d: dict, speed: str | None = None) -> str:
+    """required / optional for the node's speed: a row with need_tiers is required only at those speeds."""
+    if d.get("need_tiers") and speed is not None:
+        return "required" if speed in d["need_tiers"] else "optional"
+    return d["need"]
+
+
+def status(models: dict[str, str] | None = None, loras: list[dict] | None = None,
+           speed: str | None = None) -> list[dict[str, Any]]:
+    """The Setup page's rows, for the slots of the node the page is opened from (models / loras / speed)."""
+    loras = S.default_loras() if loras is None else loras
     out = []
     for d in DEPS:
-        out.append({"id": d["id"], "kind": d["kind"], "need": d["need"], "how": d["how"], "name": d["name"],
-                    "use": d["use"], "files": [f for f, _ in d.get("files", [])], "size": d.get("size"),
-                    "folder": d.get("folder") or ", ".join(d.get("folders") or []), "page": page_url(d),
-                    "repo": d.get("repo"), "cnr": d.get("cnr"), "installed": installed(d),
-                    "where": target_dir(d) if d["kind"] == "model" and d.get("how") == "hf" else None})
+        st = state(d, models, loras)
+        row = {"id": d["id"], "kind": d["kind"], "need": need(d, speed), "how": d["how"], "name": d["name"],
+               "use": d["use"], "files": [f for f, _ in d.get("files", [])], "size": d.get("size"),
+               "folder": d.get("folder") or ", ".join(d.get("folders") or []), "page": page_url(d),
+               "repo": d.get("repo"), "cnr": d.get("cnr"), "installed": st != "missing", "state": st,
+               "where": target_dir(d) if d["kind"] == "model" and d.get("how") == "hf" else None}
+        if d.get("slots"):   # what each slot holds now and what its dropdown lists
+            row["slots"] = [{"key": k, "kind": M.SLOTS[k][0], "picked": (models or {}).get(k, ""),
+                             "file": M.slot_file(k, models)} for k in d["slots"]]
+        if d.get("lora_row"):
+            i, l = _lora_row(d, loras)
+            row["loraRow"] = {"index": i, "file": l["file"] if l else ""}
+        out.append(row)
+    return out
+
+
+def recommended() -> dict[str, dict[str, str]]:
+    """For the line above each slot (user 2026-12-10): the file we recommend and where to get it. Only a hint -
+    any file can go in the slot."""
+    out = {}
+    for d in DEPS:
+        if d["kind"] != "model":
+            continue
+        names = [f for f, _ in d.get("files", [])]
+        keys = list(d.get("slots") or []) + ([d["id"]] if d.get("lora_row") else [])
+        for i, k in enumerate(keys):
+            nm = names[i] if d.get("slots") and i < len(names) else (names[0] if names else "")
+            if k == "face_cut":
+                nm = "segformer_b2_clothes (config.json + model.safetensors)"
+            out[k] = {"name": nm, "page": page_url(d) or "", "dep": d["id"]}
     return out
 
 

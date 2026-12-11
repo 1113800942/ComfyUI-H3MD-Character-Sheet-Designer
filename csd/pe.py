@@ -32,8 +32,8 @@ from PIL import Image
 from .version import TAG
 
 PROMPT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pe_prompts")
-MODEL_I2I = "qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf"
-MMPROJ_I2I = "qwenimage-pe/pe_i2i_heretic.mmproj-bf16.gguf"
+# the default files of the two enhancer slots (0.17: any file the user picks in Settings, see models.SLOTS)
+from .spec import PE_MODEL as MODEL_I2I, PE_MMPROJ as MMPROJ_I2I
 ANSWER_PREFILL = '{"rewritten_prompt": "'
 # the official edit profile (pe_core.py): presence_penalty 0 for edit
 EDIT = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.0}
@@ -151,12 +151,15 @@ def system_prompt() -> str:
 
 # ------------------------------------------------------------------------------------------------- the engine
 def _llm_path(rel: str) -> str:
-    from .deps import _llm_roots
-    for r in _llm_roots():
-        p = os.path.join(r, *rel.split("/"))
-        if os.path.isfile(p):
-            return p
-    raise FileNotFoundError(f"{TAG} prompt enhancer model not found: {rel} (models/LLM). Use the Setup page.")
+    from .models import _llm_path as find
+    p = find(rel)
+    if p is None:
+        raise FileNotFoundError(f"{TAG} prompt enhancer: {rel} not found (models/LLM). Pick your file in Settings, "
+                                f"or download it on the Setup page.")
+    return p
+
+
+_FILES = {"model": MODEL_I2I, "mmproj": MMPROJ_I2I}   # what the slots hold for this run (set by the node)
 
 
 class _Engine:
@@ -167,9 +170,10 @@ class _Engine:
         t = time.perf_counter()
         mm.unload_all_models()          # once, when the enhancer comes in (the image models are not needed now)
         mm.soft_empty_cache()
-        self.handler = Qwen35ChatHandler(clip_model_path=_llm_path(MMPROJ_I2I), enable_thinking=True,
+        self.files = dict(_FILES)
+        self.handler = Qwen35ChatHandler(clip_model_path=_llm_path(self.files["mmproj"]), enable_thinking=True,
                                          image_min_tokens=0, image_max_tokens=0, verbose=False)
-        self.llm = Llama(model_path=_llm_path(MODEL_I2I), chat_handler=self.handler, n_gpu_layers=-1, n_ctx=n_ctx,
+        self.llm = Llama(model_path=_llm_path(self.files["model"]), chat_handler=self.handler, n_gpu_layers=-1, n_ctx=n_ctx,
                          n_seq_max=n_seq, kv_unified=True, n_batch=2048, verbose=False)
         self.handler._init_mtmd_context(self.llm)
         self.n_ctx, self.n_seq = n_ctx, n_seq
@@ -200,7 +204,7 @@ _ENGINE: _Engine | None = None
 
 def _engine(n_ctx: int, n_seq: int) -> _Engine:
     global _ENGINE
-    if _ENGINE is not None and (_ENGINE.n_ctx < n_ctx or _ENGINE.n_seq < n_seq):
+    if _ENGINE is not None and (_ENGINE.n_ctx < n_ctx or _ENGINE.n_seq < n_seq or _ENGINE.files != _FILES):
         _ENGINE.close()
         _ENGINE = None
     if _ENGINE is None:
@@ -234,7 +238,7 @@ def _cache_dir() -> str:
 
 def _cache_key(request: str, urls: list[str], seed: int, plan: int) -> str:
     h = hashlib.sha256()
-    for part in (hashlib.sha256(system_prompt().encode()).hexdigest(), MODEL_I2I, request, str(seed), str(plan),
+    for part in (hashlib.sha256(system_prompt().encode()).hexdigest(), _FILES["model"], request, str(seed), str(plan),
                  *[hashlib.sha256(u.encode()).hexdigest() for u in urls]):
         h.update(part.encode("utf-8"))
         h.update(b"\0")
@@ -446,6 +450,8 @@ class CSDEnhance:
         st = json.loads(settings or "{}")
         log(f"[PE] node jobs={len(jl)} unload={int(bool(st.get('unload', True)))} plan={st.get('plan', -1)} "
             f"think={int(bool(st.get('think', True)))} reserve={st.get('reserve', len(jl))}")
+        # 0.17: the enhancer slots (Settings); a sheet built before 0.17 has none -> the default files
+        _FILES.update(model=st.get("model") or MODEL_I2I, mmproj=st.get("mmproj") or MMPROJ_I2I)
         todo = [{"request": j["request"], "images": [images[f"image_{k}"] for k in j["images"]],
                  "cell": j.get("cell", n + 1)} for n, j in enumerate(jl)]
         try:

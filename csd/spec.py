@@ -6,6 +6,7 @@ can only offer what the node implements.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -218,6 +219,7 @@ TE_UPSCALER_NODES = {"vosr2": ["TESpeedVOSR2Loader", "TESpeedVOSR2Settings", "TE
                      "seedvr2": ["TESpeedSeedVR2Loader", "TESpeedSeedVR2Integrated"]}
 TAG_HINT = "[H3MD CSD]"
 SEEDVR2_FILES = {"dit": "seedvr2_3b_int8_convrot.safetensors", "vae": "seedvr2_ema_vae_fp16.safetensors"}
+H3_VIDEO_VAE = "minimax_h3_video_vae_fp16.safetensors"
 REFMOD_NODE = "MiniMaxH3RefModExtract"   # ComfyUI-MiniMaxH3Mod, same as H3MD Expression's RefMod export
 
 # ----------------------------------------------------------------------------- speed tiers
@@ -246,6 +248,11 @@ TIER_SLOT = {t: k for k, v in MODEL_SLOTS.items() for t in v["tiers"]}
 # 1 / 1 / saturation 1.1), the default for every sheet. LayerStyle's temperature +15 makes the picture cooler.
 COLOUR_DEFAULT = {"temperature": 15.0, "brightness": 1.0, "contrast": 1.0, "saturation": 1.1, "gamma": 1.0}
 
+# The model slots of Settings / the Setup page (0.17): spec.models key -> (kind of file, default names in order).
+# Kind = which files the dropdown lists. A slot left empty uses the first default that is installed.
+PE_MODEL = "qwenimage-pe/pe_i2i_heretic-Q4_K_M.gguf"
+PE_MMPROJ = "qwenimage-pe/pe_i2i_heretic.mmproj-bf16.gguf"
+FACE_CUT_DEFAULTS = ["segformer_b2_clothes", "RMBG/segformer_clothes"]   # folders under models/ (the second = ComfyUI-RMBG's copy)
 TEXT_ENCODERS = ["qwen3vl_8b_int8_convrot.safetensors", "qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors"]
 VAE = "qwen_image_2.1_vae_bf16.safetensors"
 FIXED_LORAS = [
@@ -263,13 +270,32 @@ POSE_LORA_LINKS = {"bfs_body_swap_v1.0_qwen_2.1.safetensors": "https://huggingfa
 LORA_ALIASES = {"bfs_body_swap_v1.0_qwen_2.1.safetensors": ["Qwen_2.1 bfs_body_swap_v1.0.safetensors"],
                 # the author saved the 2-step LoRA under a longer name (0.14 shipped that name; 0.15 uses the official one)
                 "pytorch_lora_weights_v1_5.safetensors": ["Qwqen21 2 step lora v1.5 pytorch_lora_weights_v1_5.safetensors"]}
-DEFAULT_LORAS = [{"file": f, "strength": st, "tiers": ["2", "8", "25"], "on": True} for f, st in FIXED_LORAS] + [
+# 0.17 (user 2026-12-10): every model is a slot the user fills with any file (renamed, other version, int8, GGUF, a
+# merge, their own fine-tune). The names here are only what a slot starts with. A LoRA row carries "dep" = its row on
+# the Setup page (where to download the official file) and, for the body swap LoRA, "role": "swap".
+FIXED_LORA_DEPS = ["lora_detailer", "lora_lowres"]
+POSE_LORA_DEPS = ["lora_bfs", "lora_anime"]
+DEFAULT_LORAS = [{"file": f, "strength": st, "tiers": ["2", "8", "25"], "on": True, "dep": d}
+                 for (f, st), d in zip(FIXED_LORAS, FIXED_LORA_DEPS)] + [
     # user 2026-12-05 23:48 / 23:49: the uncensor LoRA with those two, by default at 8 steps only; 1.0 as in the
     # user's own 8-step setting (outline, 12-04 00:46 "uncensored 1.0")
-    {"file": "qwen-image-2.1-uncensored-lora.safetensors", "strength": 1.0, "tiers": ["8"], "on": True}] + [
+    {"file": "qwen-image-2.1-uncensored-lora.safetensors", "strength": 1.0, "tiers": ["8"], "on": True, "dep": "lora_uncensored"}] + [
     # the two LoRAs of the cells changed from the first one (pose and side cells), shown in the list (user 2026-12-06
     # 21:14-21:20): on, 1.0, every speed; "cells": "pose" = used only there, never on the first cell or a close-up
-    {"file": f, "strength": 1.0, "tiers": ["2", "8", "25"], "on": True, "cells": "pose"} for f in POSE_LORA_FILES]
+    dict({"file": f, "strength": 1.0, "tiers": ["2", "8", "25"], "on": True, "cells": "pose", "dep": d},
+         **({"role": "swap"} if d == "lora_bfs" else {}))
+    for f, d in zip(POSE_LORA_FILES, POSE_LORA_DEPS)]
+
+
+def lora_row_meta(file: str) -> dict[str, str]:
+    """For a LoRA row saved before 0.17 (no "dep"/"role"): which default row it is, by the name it was saved with -
+    only to show the right download link and to know the body swap row; never a check that a file is right."""
+    b = os.path.basename(str(file).replace("\\", "/")).lower()
+    for l in DEFAULT_LORAS:
+        names = [l["file"], RH_LORA_NAMES.get(l["file"], "")] + LORA_ALIASES.get(l["file"], [])
+        if b in {os.path.basename(n).lower() for n in names if n}:
+            return {k: l[k] for k in ("dep", "role") if k in l}
+    return {}
 # RunningHub (lists no LoRA files, loads the name it is given): its library names for our files (user 2026-12-06 11:52:
 # the names in the user's RH workflow "Qwen2.1 One Click Head Swap"; the slider is RH's V1)
 RH_LORA_NAMES = {
@@ -346,7 +372,7 @@ class SheetSpec:
     wardrobe: dict[str, Any] = field(default_factory=dict)         # slot -> {name, file, thing, use}
     prop: dict[str, Any] | None = None                             # {name, file, thing, use}
     cells: dict[str, dict[str, Any]] = field(default_factory=dict) # cell id -> {expression, extra}
-    models: dict[str, str] = field(default_factory=dict)           # user overrides: unet_2 / unet_8 / unet_25 / clip / vae
+    models: dict[str, str] = field(default_factory=dict)           # the slots the user filled (MODEL_KEYS); empty = the default file
 
     def layout_obj(self) -> Layout:
         return LAYOUTS[self.layout]
@@ -456,6 +482,8 @@ def parse_payload(raw: Any) -> tuple[SheetSpec, list[str]]:
             row = {"file": rh_name(str(l["file"])), "strength": stv, "tiers": tiers, "on": bool(l.get("on", True))}
             if l.get("cells") == "pose":   # a pose-cell LoRA row (user 2026-12-06 21:20)
                 row["cells"] = "pose"
+            meta = {k: str(l[k]) for k in ("dep", "role") if l.get(k)} if (l.get("dep") or l.get("role")) else lora_row_meta(l["file"])
+            row.update(meta)
             spec.loras.append(row)
     rd = data.get("redo")
     if isinstance(rd, dict) and rd.get("run") and isinstance(rd.get("index"), int):
