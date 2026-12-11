@@ -22,6 +22,11 @@ def link(d, path=None):
     return f"[{u.replace('https://', '')}]({u})" if u else "-"
 
 
+def need(d):
+    """required / optional; a row needed only at some speeds says which (deps.need_tiers)."""
+    return f"required at {' / '.join(d['need_tiers'])} steps" if d.get("need_tiers") else d["need"]
+
+
 def main():
     nodes = [d for d in D.DEPS if d["kind"] != "model"]
     models = [d for d in D.DEPS if d["kind"] == "model"]
@@ -34,16 +39,16 @@ def main():
          "Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.", "",
          "## Node packs", "", "| Name | Need | Link | What it is for |", "|---|---|---|---|"]
     for d in nodes:
-        L.append(f"| {d['name']} | {d['need']} | {link(d)} | {d['use']} |")
+        L.append(f"| {d['name']} | {need(d)} | {link(d)} | {d['use']} |")
     L += ["", "## Models and LoRAs", "", "| File | Need | Folder | Size | Download | What it is for |", "|---|---|---|---|---|---|"]
     for d in models:
         files = d.get("files") or []
         if not files:
-            L.append(f"| {d['name']} | {d['need']} | `{d.get('folder') or '-'}` | - | {link(d)} | {d['use']} |")
+            L.append(f"| {d['name']} | {need(d)} | `{d.get('folder') or '-'}` | - | {link(d)} | {d['use']} |")
             continue
         folders = d.get("folders") or [d.get("folder")] * len(files)
         for i, (f, path) in enumerate(files):
-            L.append(f"| `{f}` | {d['need']} | `{folders[i]}` | {size(d.get('size')) if i == 0 else ''} | "
+            L.append(f"| `{f}` | {need(d)} | `{folders[i]}` | {size(d.get('size')) if i == 0 else ''} | "
                      f"{link(d, path)} | {d['use'] if i == 0 else ''} |")
     L += ["", "Folders are ComfyUI model folders (`ComfyUI/models/<folder>`, or the matching path in "
           "`extra_model_paths.yaml`). In mainland China, replace `huggingface.co` with `hf-mirror.com` "
