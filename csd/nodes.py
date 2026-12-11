@@ -132,41 +132,27 @@ class _PEJobs:
         return self.node.out(len(self.jobs) - 1)
 
 
-SWAP_LORAS = ("bfs_body_swap_v1.0_qwen_2.1.safetensors", "Qwen_2.1 bfs_body_swap_v1.0.safetensors")
-# RunningHub lists no LoRAs and loads the name it is given: its library name for the body-swap LoRA (2026-12-06 11:45)
-RH_SWAP_LORA = "bfs_body_swap_v1.0_qwen_2.1_3252381.safetensors"
 SWAP_REF_MP = 0.59
 # the cells changed from the first one that get one more picture = the face picture cut to hair + face (user
 # 2026-12-06 21:16-21:20): pose cells and the side views; the back view does not (no face is seen)
 FACE_CUT_VIEWS = ("full_profile_left", "full_45_right", "head_45_right", "head_45_left", "head_profile_left")
 
 
-def _lora_link(name: str) -> str:
-    """Where a pose-cell LoRA is downloaded, found under any of its names (ours, RunningHub's, the user's alias)."""
-    for k, v in S.POSE_LORA_LINKS.items():
-        if name in (k, S.rh_name(k)) or name in S.LORA_ALIASES.get(k, []):
-            return v
-    return ""
+def _lora_link(row: dict) -> str:
+    """Where the recommended file of a LoRA row is downloaded (its Setup row), for messages."""
+    from . import deps as D
+    d = D.by_id(row.get("dep", "")) if row.get("dep") else None
+    return (D.page_url(d) or "") if d else ""
 
 
-def _pose_loras(found: dict, speed: str) -> tuple[list[tuple[str, float]], list[str]]:
+def _pose_loras(found: dict, speed: str) -> tuple[list[tuple[str, float]], list[dict]]:
     """The pose-cell LoRA rows of Settings (cells == "pose") ticked for this speed: ([(file, strength)] found,
-    [names] not found). Shown and switched in the LoRA list (user 2026-12-06 21:14-21:20)."""
+    [rows] whose slot is empty). Shown and switched in the LoRA list (user 2026-12-06 21:14-21:20)."""
     got, miss = [], []
     for l in found["loras"]:
         if l.get("cells") == "pose" and l["on"] and speed in l["tiers"]:
-            (got.append((l["found"], float(l["strength"]))) if l["found"] else miss.append(os.path.basename(l["file"])))
+            (got.append((l["found"], float(l["strength"]))) if l["found"] else miss.append(l))
     return got, miss
-
-
-def _swap_lora() -> str | None:
-    if S.on_cloud():
-        return RH_SWAP_LORA
-    for name in SWAP_LORAS:
-        f = M._find("loras", name)
-        if f:
-            return f
-    return None
 
 
 def _scale_mp(g, image, mp: float):
@@ -219,8 +205,8 @@ class _Up:
     (512 / 32, VAE 1024 / 32); SeedVR2 as ComfyUI's own blueprint "Upscale Video (SeedVR2 3B Int8)" (VAE tiles 512 /
     128 / 64 / 8, KSampler 1 step euler simple cfg 1) with the TE graph's lab colour match."""
 
-    def __init__(self, g, kind: str, factor: float):
-        self.g, self.kind, self.factor, self.m = g, kind, factor, None
+    def __init__(self, g, kind: str, factor: float, over: dict | None = None):
+        self.g, self.kind, self.factor, self.m, self.over = g, kind, factor, None, over   # over = the model slots (0.17)
         self.build = upscaler_build(kind)
         # factor 1 = the user's detail pass (VOSR2 at scale 1 after the colour chain in their workflows)
 
@@ -249,8 +235,8 @@ class _Up:
         long_edge = int(round(max(w, h) * self.factor / 16)) * 16
         if self.build == "official":
             if self.m is None:
-                self.m = (g.node("UNETLoader", unet_name=M.seedvr2_file("dit"), weight_dtype="default").out(0),
-                          g.node("VAELoader", vae_name=M.seedvr2_file("vae")).out(0))
+                self.m = (g.node("UNETLoader", unet_name=M.seedvr2_file("dit", self.over), weight_dtype="default").out(0),
+                          g.node("VAELoader", vae_name=M.seedvr2_file("vae", self.over)).out(0))
             model, vae = self.m
             k = long_edge / max(w, h)
             rs = g.node("ImageScale", image=img, upscale_method="lanczos", width=int(round(w * k / 2)) * 2,
@@ -267,8 +253,8 @@ class _Up:
             return g.node("SeedVR2PostProcessing", images=dec, original_resized_images=rs,
                           color_correction_method="lab").out(0)
         if self.m is None:
-            ld = g.node("TESpeedSeedVR2Loader", dit_name="seedvr2_ema_3b_fp8_e4m3fn.safetensors",
-                        vae_name="ema_vae_fp16.safetensors")
+            ld = g.node("TESpeedSeedVR2Loader", dit_name="seedvr2_ema_3b_fp8_e4m3fn.safetensors",  # te-own-build
+                        vae_name="ema_vae_fp16.safetensors")  # te-own-build: the author's machine only, never shipped
             self.m = (ld.out(0), ld.out(1))
         return g.node("TESpeedSeedVR2Integrated", model=self.m[0], vae=self.m[1], images=img,
                       max_long_edge=long_edge, seed=seed % 2 ** 32, steps=1,
@@ -498,14 +484,17 @@ class H3MDCharacterSheetDesigner:
             raise RuntimeError(f"{TAG} 4K with {spec.upscaler} needs the "
                                + ("ComfyUI-VOSR2" if spec.upscaler == "vosr2" else "ComfyUI 0.28+ (built-in SeedVR2)")
                                + " nodes installed (or use the Setup page: 🧰 in the panel's top bar); or pick 1440p.")
-        if spec.export_refmod and not (M.node_available([S.REFMOD_NODE]) and M.h3_video_vae()):
-            raise RuntimeError(f"{TAG} RefMod export needs ComfyUI-MiniMaxH3Mod and the MiniMax H3 video VAE in "
-                               f"models/vae; or turn the export off.")
+        if spec.export_refmod and not (M.node_available([S.REFMOD_NODE]) and M.h3_video_vae(spec.models)):
+            raise RuntimeError(f"{TAG} RefMod export needs ComfyUI-MiniMaxH3Mod and a MiniMax H3 video VAE in its slot "
+                               f"(Settings); or turn the export off.")
         pose_loras, pose_loras_missing = _pose_loras(found, spec.speed)
         report = build_report(spec, warnings, found) + ("\nLoRA trigger words: on" if spec.active_trigger else "")
+        # the enhancer slots (0.17: the sheet cannot be written without them)
+        missing += [M.slot_wanted(k, spec.models) for k in ("pe_model", "pe_mmproj") if not M.slot_file(k, spec.models)]
         if missing:
-            raise RuntimeError(f"{TAG} Missing model files: {', '.join(missing)}. "
-                               f"The Setup page (🧰 in the panel's top bar) lists each one with a Download button.\n\n{report}")
+            raise RuntimeError(f"{TAG} Empty model slots: {', '.join(missing)} not found. Pick your own file for each in "
+                               f"Settings (any name or version), or download the recommended one on the Setup page "
+                               f"(🧰 in the panel's top bar).\n\n{report}")
         if not refs and not spec.redo:
             raise RuntimeError(f"{TAG} Add at least one reference picture (the character's face) on the References "
                                f"page.\n\n{report}")
@@ -541,11 +530,13 @@ class H3MDCharacterSheetDesigner:
         # official one; Settings: thinking, plan length (-1 = no limit), unload after use (user 2026-12-09)
         pe_set = {"seed": spec.seed % 0xFFFFFFFF, "plan": spec.pe_plan, "think": spec.pe_think,
                   "unload": spec.pe_unload}
+        # 0.17: the two enhancer slots - only written when the user picked a file (else the defaults, as before)
+        pe_set.update({k: spec.models[s] for k, s in (("model", "pe_model"), ("mmproj", "pe_mmproj")) if spec.models.get(s)})
         pe_batch = _PEJobs(pe_set)
         pe_single = pe_batch.single
         report += "\nPrompt enhancer: own (csd/pe.py), " + ", ".join(f"{k}={v}" for k, v in pe_set.items())
-        up = _Up(g, spec.upscaler, sz["final"][0] / sz["sheet"][0]) if spec.resolution == "4K" \
-            else (_Up(g, "vosr2", 1.0) if _detail(spec) else None)
+        up = _Up(g, spec.upscaler, sz["final"][0] / sz["sheet"][0], spec.models) if spec.resolution == "4K" \
+            else (_Up(g, "vosr2", 1.0, spec.models) if _detail(spec) else None)
         if not sz["passes"]:
             raise RuntimeError(f"{TAG} {L.name}: no cell has a pose. Drag a pose onto each cell to draw; a cell "
                                f"without a pose is left empty.\n\n{report}")
@@ -586,20 +577,26 @@ class H3MDCharacterSheetDesigner:
         if cut_cells:   # which pose-cell LoRAs those cells take; a missing one other than body swap is skipped (21:34)
             report += ("\nPose / side cells changed from the first: "
                        + (", ".join(f"{os.path.basename(x)} @{st:g}" for x, st in pose_loras) or "no pose-cell LoRA")
-                       + "".join(f" · {x} not found, skipped" for x in pose_loras_missing if "bfs_body_swap" not in x.lower()))
-        # only the body swap LoRA stops the run (user 2026-12-06 21:34: without it the person is not changed); any
-        # other missing pose-cell LoRA is skipped and named in the report
-        swap_missing = [x for x in pose_loras_missing if "bfs_body_swap" in x.lower()]
-        if need_cut and swap_missing:
-            raise RuntimeError(f"{TAG} Missing LoRA: " + "; ".join(
-                f"{x} - download {_lora_link(x)} and put it in models/loras" for x in swap_missing)
-                + ". The pose and side cells need it. (or use the Setup page: 🧰 in the panel's top bar)"
-                + f"\n\n{report}")
-        if need_cut and face_ref is not None and IM.face_cut_dir() is None:
-            raise RuntimeError(f"{TAG} Missing model: the pose and side cells cut the face picture to hair + face with "
-                               f"the SegFormer clothes model - download config.json and model.safetensors "
-                               f"from {IM.FACE_CUT_LINK} into models/segformer_b2_clothes/ (or use the Setup page: 🧰 in the panel's top bar)"
-                               f"\n\n{report}")
+                       + "".join(f" · {os.path.basename(x['file'])} not found, skipped" for x in pose_loras_missing
+                                 if x.get("role") != "swap"))
+        # only the body swap slot stops the run (user 2026-12-06 21:34: without it the person is not changed; 0.17,
+        # user 2026-12-10: the slot is required, never a name or version - any body swap LoRA the user puts in it).
+        # Any other empty pose-cell LoRA slot is skipped and named in the report.
+        swap_rows = [l for l in found["loras"] if l.get("role") == "swap" and l.get("cells") == "pose"]
+        swap_missing = [x for x in pose_loras_missing if x.get("role") == "swap"]
+        if need_cut and (swap_missing or not any(l["on"] and spec.speed in l["tiers"] for l in swap_rows)):
+            raise RuntimeError(f"{TAG} The body swap LoRA slot is empty"
+                + "".join(f" ({os.path.basename(x['file'])} not found)" for x in swap_missing)
+                + ". The pose and side cells need a body swap LoRA (any version): pick yours in Settings → LoRAs, or "
+                + f"download the recommended one ({_lora_link({'dep': 'lora_bfs'})}) into models/loras. "
+                + f"(or use the Setup page: 🧰 in the panel's top bar)\n\n{report}")
+        # the hair + face cut model slot (0.17, user 2026-12-10): it only improves the face on those cells - when the
+        # slot is empty the run goes on without the cut picture and says so in red in the report
+        cut_dir = M.slot_file("face_cut", spec.models)
+        if need_cut and face_ref is not None and cut_dir is None:
+            report += ("\nWARNING: the hair + face cut model slot is empty - pose and side cells are drawn without the "
+                       f"cut face picture, faces may drift. Pick a SegFormer clothes model in Settings or download "
+                       f"{IM.FACE_CUT_LINK} on the Setup page.")
         # a redraw: that cell; a redraw of the first cell also redraws every cell changed from it (user 06:47)
         if redo and L.special_base:   # a close-up board is drawn again as a whole (its cells share the base)
             todo = set(range(len(L.cells)))
@@ -617,7 +614,7 @@ class H3MDCharacterSheetDesigner:
         def vosr(img, scale, w, h, seed):
             """VOSR2 at a whole scale, then down to the cell's size (user 10:12: enlarge, then fit the cell)."""
             if not vups:   # the detail pass's loader when there is one, else its own
-                vups.append(up if (up is not None and up.kind == "vosr2") else _Up(g, "vosr2", 1.0))
+                vups.append(up if (up is not None and up.kind == "vosr2") else _Up(g, "vosr2", 1.0, spec.models))
             u = vups[0]
             u.factor, keep = float(scale), u.factor
             r = u(img, w, h, seed)
@@ -731,9 +728,10 @@ class H3MDCharacterSheetDesigner:
                 # enhancer reads the shared part once for all cells (user 2026-12-09 21:37-21:47). A cell that goes
                 # straight to the encoder (the 45-degree cell) gains nothing from it and keeps the order it was tested
                 # with: the face cut last (user 2026-12-09 23:20). The sentences find the numbers by role either way.
-                if i in cut_cells and face_ref is not None:
+                if i in cut_cells and face_ref is not None and cut_dir is not None:
                     if face_cut is None:
-                        face_cut = g.node("CSDFaceCut", image=by_ref[id(face_ref)]).out(0)
+                        face_cut = g.node("CSDFaceCut", image=by_ref[id(face_ref)],
+                                          **({"folder": spec.models["face_cut"]} if spec.models.get("face_cut") else {})).out(0)
                     fc_pic = {"role": "face_cut",
                               "file": face_ref.get("file") or face_ref.get("lib_id") or face_ref.get("link")}
                     at = len(pics) if no_pe else 1
@@ -940,7 +938,7 @@ class H3MDCharacterSheetDesigner:
             return ""
         import re
         name = re.sub(r"[^A-Za-z0-9_\-]+", "_", spec.character.strip()).strip("_") or f"sheet_{spec.seed % 100000}"
-        h3vae = g.node("VAELoader", vae_name=M.h3_video_vae()).out(0)
+        h3vae = g.node("VAELoader", vae_name=M.h3_video_vae(spec.models)).out(0)
         refs = {f"refs_image.ref_image_{n}": hd[k] for n, k in
                 enumerate(sorted(hd, key=lambda k: int(k.split("_")[1])))}
         r = g.node(S.REFMOD_NODE, name=name, mode="Full Reference", concept_type="identity", background_retention=0.0,

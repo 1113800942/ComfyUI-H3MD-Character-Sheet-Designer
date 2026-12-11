@@ -1,7 +1,11 @@
-# Models and node packs - H3MD Character Sheet Designer 0.16
+# Models and node packs - H3MD Character Sheet Designer 0.17
 
 Everything this node uses that is not in the package. The **Setup** page in the panel (🧰 button) checks all of
 it and has a Download / Install button for each missing item. Written from `csd/deps.py`.
+
+Every model is a **slot**: the file names below are the recommended files, not a requirement. Any file works
+in its slot (another name, a newer version, int8, GGUF, a merge, your own fine-tune) - pick it in Settings or
+on the Setup page.
 
 Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.
 
@@ -30,9 +34,8 @@ Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.
 | `qwen2-1-detailer-v1-elusarcas.safetensors` | required | `loras` | - | [civitai.com/models/2956730](https://civitai.com/models/2956730) | Default LoRA (0.6) at every speed. Civitai: download it on the page and put it in models/loras. |
 | `Qwen2.1_Low_Resolution_Slider_V1-3-3.safetensors` | required | `loras` | - | [civitai.com/models/2955448](https://civitai.com/models/2955448) | Default LoRA (-2) at every speed. Civitai (sign-in needed): download it on the page into models/loras. |
 | `qwen-image-2.1-uncensored-lora.safetensors` | required | `loras` | 34 MB | [KasugaiSakura/Qwen-Image-2.1-Uncensored-Abenzerps-GGUF](https://huggingface.co/KasugaiSakura/Qwen-Image-2.1-Uncensored-Abenzerps-GGUF/blob/main/qwen-image-2.1-uncensored-lora.safetensors) | Default LoRA at 8 steps (1.0). |
-| `bfs_body_swap_v1.0_qwen_2.1.safetensors` | required | `loras` | 210 MB | [Alissonerdx/BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/bfs_body_swap_v1.0_qwen_2.1.safetensors) | Pose and side cells. A run with such cells stops without it. |
+| `bfs_body_swap_v1.0_qwen_2.1.safetensors` | required | `loras` | 210 MB | [Alissonerdx/BFS-Best-Face-Swap](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/bfs_body_swap_v1.0_qwen_2.1.safetensors) | Pose and side cells: the body swap slot (any version). A run with such cells stops when it is empty. |
 | `Qwen2.1_Anime_consistency.safetensors` | optional | `loras` | 168 MB | [WarmBloodAban/Qwen-Image-2.1-LoRAs](https://huggingface.co/WarmBloodAban/Qwen-Image-2.1-LoRAs/blob/main/Qwen2.1_Anime_consistency.safetensors) | Pose and side cells (skipped when missing). |
-| `pe_t2i_heretic-Q4_K_M.gguf` | required | `models/LLM/qwenimage-pe` | 5.9 GB | [pottokao/Qwen-Image-2.1-PE-T2I-Heretic-GGUF](https://huggingface.co/pottokao/Qwen-Image-2.1-PE-T2I-Heretic-GGUF/blob/main/pe_t2i_heretic-Q4_K_M.gguf) | Prompt enhancer model (text). |
 | `pe_i2i_heretic-Q4_K_M.gguf` | required | `models/LLM/qwenimage-pe` | 6.8 GB | [pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF](https://huggingface.co/pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF/blob/main/pe_i2i_heretic-Q4_K_M.gguf) | Prompt enhancer model (with pictures) and its vision part. |
 | `pe_i2i_heretic.mmproj-bf16.gguf` | required | `models/LLM/qwenimage-pe` |  | [pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF](https://huggingface.co/pottokao/Qwen-Image-2.1-PE-I2I-Heretic-GGUF/blob/main/pe_i2i_heretic.mmproj-bf16.gguf) |  |
 | `config.json` | required | `models/segformer_b2_clothes` | 109 MB | [mattmdjaga/segformer_b2_clothes](https://huggingface.co/mattmdjaga/segformer_b2_clothes/blob/main/config.json) | Cuts the face picture to hair + face for pose and side cells. |

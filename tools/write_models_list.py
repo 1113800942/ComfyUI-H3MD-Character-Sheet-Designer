@@ -28,6 +28,9 @@ def main():
     L = [f"# Models and node packs - H3MD Character Sheet Designer {VERSION}", "",
          "Everything this node uses that is not in the package. The **Setup** page in the panel (🧰 button) checks all of",
          "it and has a Download / Install button for each missing item. Written from `csd/deps.py`.", "",
+         "Every model is a **slot**: the file names below are the recommended files, not a requirement. Any file works",
+         "in its slot (another name, a newer version, int8, GGUF, a merge, your own fine-tune) - pick it in Settings or",
+         "on the Setup page.", "",
          "Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.", "",
          "## Node packs", "", "| Name | Need | Link | What it is for |", "|---|---|---|---|"]
     for d in nodes:

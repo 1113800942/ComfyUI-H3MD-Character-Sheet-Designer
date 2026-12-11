@@ -356,7 +356,11 @@ class Panel {
     if (this.dataW) this.dataW.value = JSON.stringify(this.state);
     this.node.setDirtyCanvas?.(true, true);
   }
-  set(patch) { Object.assign(this.state, patch); this.write(); this.render(); }
+  set(patch) {
+    Object.assign(this.state, patch); this.write(); this.render();
+    // 0.17: the Setup page shows this node's slots - check again when a slot changes
+    if ("models" in patch || "loras" in patch) { clearTimeout(this.depsSoon); this.depsSoon = setTimeout(() => this.loadDeps(), 300); }
+  }
   T(k) { return this.t[k] ?? k; }
 
   async load() {
@@ -773,6 +777,8 @@ class Panel {
     const toggle = (val, key, label) => el("button", { class: "csd-toggle", "aria-pressed": String(val), onclick: () => this.set({ [key]: !val }) },
       el("span", { class: "csd-track", style: `background:${val ? "#3f6fa8" : "rgba(160,200,225,.3)"}` }, el("i", { style: `left:${val ? 14 : 2}px` })), this.T(label));
     return el("div", {}, el("div", { class: "csd-h" }, this.T("set.pe")),
+      // 0.17: the two enhancer model slots (any .gguf under models/LLM)
+      this.slotPick("pe_model", "slot.pe_model"), this.slotPick("pe_mmproj", "slot.pe_mmproj"),
       // speed (user 2026-12-05 04:03): plan length and thinking
       el("div", { style: "font-size:11px;color:#dde6ee;margin:2px 0 4px" }, this.T("set.pe.plan")),
       el("div", { class: "csd-chips" }, ...[[-1, "set.pe.plan.all"], [800, "set.pe.plan.800"], [400, "set.pe.plan.400"]].map(([v, k]) =>
@@ -971,22 +977,50 @@ class Panel {
       el("div", { class: "csd-wr" }, ...items));
   }
 
+  // ---------------- model slots (0.17, user 2026-12-10): every model is a slot the user fills with any file - another
+  // name, a newer version, int8, GGUF, a merge, their own fine-tune. Above each slot: the file we recommend and where to
+  // get it (a hint against putting a wrong file in; anyone who knows better ignores it).
+  slotChoices(kind) { const m = this.models || {}; return kind === "lora" ? (m.loraFiles || []) : (m.choices?.[kind] || []); }
+  recLine(key) {
+    const r = (this.models?.recommended || this.deps?.recommended || {})[key];
+    if (!r) return null;
+    return el("div", { style: "font-size:10.5px;color:var(--mut);word-break:break-all" }, `${this.T("slot.rec")}: ${r.name}`,
+      r.page ? el("a", { href: r.page, target: "_blank", rel: "noopener", style: "color:var(--acc);margin-left:6px" }, this.T("slot.get")) : null);
+  }
+  slotFound(key) {
+    const m = this.models || {}, s = this.state, picked = s.models?.[key], kind = m.slots?.[key]?.kind;
+    if (!picked) return !!m.slots?.[key]?.auto;
+    const b = (f) => String(f).split(/[\\/]/).pop().toLowerCase();
+    return this.slotChoices(kind).some((f) => kind === "llm" || kind === "dir" ? f === picked : b(f) === b(picked));
+  }
+  setSlot(key, v) { const models = { ...(this.state.models || {}) }; if (v) models[key] = v; else delete models[key]; this.set({ models }); }
+  slotPick(key, label) {
+    const m = this.models || {}, s = this.state, sl = m.slots?.[key] || {};
+    const cur = s.models?.[key] || sl.auto || "", found = this.slotFound(key);
+    const items = this.slotChoices(sl.kind);
+    const ctl = items.length
+      ? filePick(items, cur, (f) => this.setSlot(key, f), { empty: this.T("slot.empty"), missing: found ? "" : this.T("slot.missing"), placeholder: this.T("pick.filter"), title: this.T("pick.tip") })
+      : el("span", { style: "flex:1;font-size:11px;color:#ffb0b0" }, `${cur || this.T("slot.empty")} · ${this.T("slot.none")}`);
+    return el("div", { style: "display:flex;flex-direction:column;gap:3px;padding:4px 0;border-bottom:1px solid var(--line)" },
+      label ? el("div", { style: "font-size:11px;color:var(--mut)" }, this.T(label)) : null,
+      this.recLine(key),
+      el("div", { style: "display:flex;gap:6px;align-items:center" }, ctl,
+        s.models?.[key] ? el("button", { onclick: () => this.setSlot(key, "") }, this.T("set.lora.reset")) : null));
+  }
+
   // ---------------- settings / help (middle column)
   settingsTab() {
     const m = this.models || {}, s = this.state;
     const row = (k, v, ok = true) => el("div", { style: "display:flex;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line)" },
       el("span", { style: "width:120px;color:var(--mut);flex:none" }, k), el("span", { style: `word-break:break-all;color:${ok ? "#dde6ee" : "#ffb0b0"}` }, v));
-    const clips = m.clipChoices || [];
     return el("div", { style: "display:flex;flex-direction:column;gap:14px" },
       el("div", {}, el("div", { class: "csd-h" }, this.T("set.models")),
         this.modelRow("uc"), this.modelRow("turbo"),
         el("div", { style: "font-size:10.5px;color:var(--mut);padding:3px 0" }, this.T(m.gguf ? "set.model.gguf" : "set.model.nogguf")),
-        row(this.T("set.vae"), m.vae ? "qwen_image_2.1_vae" : this.T("tier.missing"), !!m.vae),
-        // the hair + face cut model of the pose and side cells, red when missing (user 2026-12-06 21:16)
-        row(this.T("set.facecut"), m.faceCut ? "segformer_b2_clothes" : `${this.T("tier.missing")} · https://huggingface.co/mattmdjaga/segformer_b2_clothes → models/segformer_b2_clothes`, !!m.faceCut)),
-      el("div", {}, el("div", { class: "csd-h" }, this.T("set.clip")),
-        clips.length ? el("div", { class: "csd-chips" }, ...clips.map((c) => el("button", { class: (s.models?.clip || m.clipUsed || "").endsWith(c) ? "on" : "",
-          onclick: () => this.set({ models: { ...(s.models || {}), clip: c } }) }, c))) : el("div", { style: "font-size:11px;color:#ffb0b0" }, this.T("tier.missing"))),
+        this.slotPick("vae", "set.vae"),
+        // the hair + face cut model of the pose and side cells (0.17: a slot; empty = those cells go without the cut)
+        this.slotPick("face_cut", "set.facecut")),
+      el("div", {}, el("div", { class: "csd-h" }, this.T("set.clip")), this.slotPick("clip", "")),
       this.loraList(),
       this.peBox(),
       this.saveDirBox(),
@@ -998,7 +1032,9 @@ class Panel {
             el("i", { style: `left:${s.detailPass !== false && m.upscalers?.vosr2 ? 14 : 2}px` })), this.T("set.detail")),
         row("Sage attention", this.T(m.sage ? "set.installed" : "set.notinstalled"), true),
         row("SeedVR2 (4K)", this.T(m.upscalers?.seedvr2 ? "set.installed" : "set.notinstalled"), !!m.upscalers?.seedvr2),
-        row("H3 RefMod", m.refmod ? `${this.T("set.installed")} · ${m.h3vae}` : this.T("set.notinstalled"), !!m.refmod)),
+        this.slotPick("seedvr2_dit", "slot.seedvr2_dit"), this.slotPick("seedvr2_vae", "slot.seedvr2_vae"),
+        row("H3 RefMod", m.refmod ? `${this.T("set.installed")} · ${m.h3vae}` : this.T("set.notinstalled"), !!m.refmod),
+        this.slotPick("h3vae", "slot.h3vae")),
       el("div", { style: "font-size:11px;color:var(--mut)" }, this.T("set.note")));
   }
 
@@ -1054,6 +1090,8 @@ class Panel {
           sel,
           el("button", { title: this.T("wr.delete"), "aria-label": this.T("wr.delete"), onclick: () => { list.splice(i, 1); save(); } }, "×")),
         // the pose-cell LoRAs (user 2026-12-06 21:20): used only on the pose and side cells changed from the first one
+        l.dep ? this.recLine(l.dep) : null,
+        l.role === "swap" ? el("div", { style: "font-size:10.5px;color:#ffd08a" }, this.T("slot.swap")) : null,
         l.cells === "pose" ? el("div", { style: "font-size:10.5px;color:var(--mut)" }, this.T("set.lora.posecells")) : null,
         el("div", { style: "display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mut)" },
           this.T("set.lora.strength"),
@@ -1104,6 +1142,7 @@ class Panel {
           onclick: async () => { const n = await pickModel("UNET", cur, (k) => this.T(k)); if (n) setIt(n); } }, cur);
     return el("div", { style: "display:flex;flex-direction:column;gap:3px;padding:4px 0;border-bottom:1px solid var(--line)" },
       el("div", { style: "font-size:11px;color:var(--mut)" }, `${this.T(`set.model.${slot}`)} · ${tiers.map((t) => this.T(`speed.${t}`)).join(", ")}`),
+      this.recLine(key),
       el("div", { style: "display:flex;gap:6px;align-items:center" }, ctl,
         cur !== def ? el("button", { onclick: () => setIt("") }, this.T("set.lora.reset")) : null));
   }
@@ -1114,25 +1153,28 @@ class Panel {
     const def = m.stepLoras?.["2"] || "", cur = s.models?.step_lora_2 || def;
     const setIt = (v) => { const models = { ...(s.models || {}) }; if (!v || v === def) delete models.step_lora_2; else models.step_lora_2 = v; this.set({ models }); };
     const ctl = files.length
-      ? filePick(files, cur, setIt, { placeholder: this.T("pick.filter"), title: this.T("pick.tip") })
+      ? filePick(files, cur, setIt, { missing: this.slotFound("step_lora_2") ? "" : this.T("slot.missing"), placeholder: this.T("pick.filter"), title: this.T("pick.tip") })
       : el("button", { style: "flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px",
           title: `${cur}\n${this.T(rhShell() ? "set.lora.pick.rh" : "set.lora.pick.typed")}`,
           onclick: async () => { const n = await pickLora(cur, (k) => this.T(k)); if (n) setIt(n); } }, cur);
     return el("div", { style: "display:flex;flex-direction:column;gap:4px;margin-top:6px" },
       el("div", { style: "font-size:11px;color:var(--mut)" }, this.T("set.steplora")),
+      this.recLine("step_lora_2"),
       el("div", { style: "display:flex;gap:6px;align-items:center" }, ctl,
         cur !== def ? el("button", { onclick: () => setIt("") }, this.T("set.lora.reset")) : null));
   }
 
   // ---------------- Setup page: every node pack and model this node uses (csd/deps.py), with buttons
   async loadDeps() {
-    try { this.deps = await getJSON("/deps"); } catch (e) { this.deps = { items: [], jobs: {}, error: String(e) }; }
+    // 0.17: the slots of this node (its Settings), not fixed file names
+    try { this.deps = await this.depsPost("/deps/status", { models: this.state.models || {}, loras: this.state.loras || this.models?.defaultLoras || [] }); }
+    catch (e) { this.deps = { items: [], jobs: {}, error: String(e) }; }
     const running = Object.values(this.deps.jobs || {}).some((j) => j.state === "running");
     clearTimeout(this.depsTimer);
     if (running) this.depsTimer = setTimeout(() => this.loadDeps(), 1500);
     this.render();
   }
-  depsMissing() { return (this.deps?.items || []).filter((d) => d.need === "required" && !d.installed).length; }
+  depsMissing() { return (this.deps?.items || []).filter((d) => d.need === "required" && d.state === "missing").length; }
   async depsPost(path, body) {
     const r = await api.fetchApi(`${ROUTE}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     return r.json();
@@ -1176,7 +1218,8 @@ class Panel {
     const size = (b) => (!b ? "" : b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`);
     const row = (d) => {
       const job = jobs[d.id];
-      const state = d.installed ? el("span", { class: "ok" }, `✓ ${this.T("setup.ok")}`) : el("span", { class: "no" }, `✗ ${this.T("setup.missing")}`);
+      const state = d.state === "off" ? el("span", { class: "use" }, this.T("setup.off"))
+        : d.installed ? el("span", { class: "ok" }, `✓ ${this.T("setup.ok")}`) : el("span", { class: "no" }, `✗ ${this.T("setup.missing")}`);
       const tag = el("span", { class: "tag" }, this.T(d.need === "required" ? "setup.required" : "setup.optional"));
       let action = null;
       if (!d.installed) {
@@ -1189,6 +1232,10 @@ class Panel {
           action = el("button", { onclick: async () => {
             const msg = this.T("setup.confirm").replace("{name}", d.name).replace("{size}", size(d.size) || "?").replace("{folder}", d.where || d.folder || "");
             if (!window.confirm(msg)) return;
+            // the slot takes the downloaded file: a pick of a file that is gone is cleared (0.17)
+            if (d.slots?.length) { const models = { ...(this.state.models || {}) }; d.slots.forEach((x) => delete models[x.key]); this.state.models = models; this.write(); }
+            if (d.loraRow && d.loraRow.index >= 0 && d.files?.[0]) { const loras = (this.state.loras || this.models?.defaultLoras || []).map((l) => ({ ...l }));
+              loras[d.loraRow.index].file = d.files[0]; this.state.loras = loras; this.write(); }
             await this.depsPost("/deps/download", { id: d.id }); this.loadDeps(); } }, `⬇ ${this.T("setup.download")}${d.size ? ` · ${size(d.size)}` : ""}`);
         } else if (d.how === "manager") {
           const m = this.installMsg?.[d.id]?.state;
@@ -1213,11 +1260,26 @@ class Panel {
         action = null;
       }
       if (job?.state === "failed") action = el("div", {}, action, el("div", { class: "no", style: "font-size:11px" }, `${this.T("setup.failed")}: ${job.error || ""}`));
+      // 0.17: a model row is a slot - when it is empty the user can put in any file they already have
+      let picks = null;
+      if (!d.installed && d.slots?.length) {
+        picks = el("div", { style: "display:flex;flex-direction:column;gap:4px" }, el("div", { class: "use" }, this.T("setup.own")),
+          ...d.slots.map((x) => { const items = this.slotChoices(x.kind);
+            return items.length ? el("div", { style: "display:flex" }, filePick(items, x.picked || "", (f) => this.setSlot(x.key, f),
+              { empty: this.T("slot.empty"), missing: x.picked ? this.T("slot.missing") : "", placeholder: this.T("pick.filter"), title: this.T("pick.tip") }))
+              : el("div", { class: "meta" }, this.T("slot.none")); }));
+      } else if (!d.installed && d.loraRow?.index >= 0) {
+        const list = (this.state.loras || this.models?.defaultLoras || []).map((l) => ({ ...l, tiers: [...(l.tiers || [])] }));
+        const items = this.slotChoices("lora");
+        picks = items.length ? el("div", { style: "display:flex;flex-direction:column;gap:4px" }, el("div", { class: "use" }, this.T("setup.own")),
+          el("div", { style: "display:flex" }, filePick(items, d.loraRow.file, (f) => { list[d.loraRow.index].file = f; this.set({ loras: list }); },
+            { missing: this.T("slot.missing"), placeholder: this.T("pick.filter"), title: this.T("pick.tip") }))) : null;
+      }
       return el("div", { class: "row" },
         el("div", { class: "top" }, el("b", {}, d.name), tag, state),
         el("div", { class: "use" }, d.use),
-        d.files?.length ? el("div", { class: "meta" }, `${this.T("setup.files")}: ${d.files.join(", ")}${(d.where || d.folder) ? ` · ${this.T("setup.folder")}: ${d.where || d.folder}` : ""}`) : null,
-        action);
+        d.files?.length ? el("div", { class: "meta" }, `${this.T(d.kind === "model" ? "slot.rec" : "setup.files")}: ${d.files.join(", ")}${(d.where || d.folder) ? ` · ${this.T("setup.folder")}: ${d.where || d.folder}` : ""}`) : null,
+        action, picks);
     };
     const group = (kind, title) => {
       const items = (D.items || []).filter((d) => (kind === "node" ? d.kind !== "model" : d.kind === "model"))

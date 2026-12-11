@@ -55,7 +55,7 @@ enhancer). If you already run Qwen Image 2.1 editing in ComfyUI, you have most o
 1. Put the folder into `ComfyUI/custom_nodes/`:
    - `git clone https://github.com/1113800942/ComfyUI-H3MD-Character-Sheet-Designer` in `ComfyUI/custom_nodes/`, or
    - download the zip from Hugging Face (<https://huggingface.co/yj0942/H3MD-Character-Sheet-Designer>) and unzip it there.
-2. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.16.json` into it.
+2. Restart ComfyUI and drag `example_workflows/H3MD_Character_Sheet_Designer_0.17.json` into it.
 3. Press **🧰 Setup** in the panel's top bar. It lists everything the node uses, marks what is missing, and has a
    button for each missing item: **Download** (models, from Hugging Face, into the right folder), **Install** (node
    packs, through ComfyUI Manager) or **Open page** (Civitai, which needs a sign-in). Restart ComfyUI after installing
@@ -75,7 +75,10 @@ enhancer). If you already run Qwen Image 2.1 editing in ComfyUI, you have most o
 - **ComfyUI-KJNodes** (Sage attention), **ComfyUI-MiniMaxH3Mod** (RefMod export), **ComfyUI-PoseAtlas** (more poses
   and outfits), the 2-step LoRA (2-step speed) and the Anime consistency LoRA.
 
-The full list — official file names, download links, folders and sizes — is in
+Every model is a slot: if you already have a file under another name or in another version, just pick it on the
+Setup page or in Settings - no renaming needed.
+
+The full list — recommended file names, download links, folders and sizes — is in
 **[MODELS_AND_NODES.md](MODELS_AND_NODES.md)**. In mainland China, replace `huggingface.co` with `hf-mirror.com`
 (for the Setup page: set the environment variable `HF_ENDPOINT=https://hf-mirror.com` before starting ComfyUI).
 
