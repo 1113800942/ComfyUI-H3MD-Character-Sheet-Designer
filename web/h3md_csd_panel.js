@@ -359,7 +359,7 @@ class Panel {
   set(patch) {
     Object.assign(this.state, patch); this.write(); this.render();
     // 0.17: the Setup page shows this node's slots - check again when a slot changes
-    if ("models" in patch || "loras" in patch) { clearTimeout(this.depsSoon); this.depsSoon = setTimeout(() => this.loadDeps(), 300); }
+    if ("models" in patch || "loras" in patch || "speed" in patch) { clearTimeout(this.depsSoon); this.depsSoon = setTimeout(() => this.loadDeps(), 300); }
   }
   T(k) { return this.t[k] ?? k; }
 
@@ -1167,7 +1167,7 @@ class Panel {
   // ---------------- Setup page: every node pack and model this node uses (csd/deps.py), with buttons
   async loadDeps() {
     // 0.17: the slots of this node (its Settings), not fixed file names
-    try { this.deps = await this.depsPost("/deps/status", { models: this.state.models || {}, loras: this.state.loras || this.models?.defaultLoras || [] }); }
+    try { this.deps = await this.depsPost("/deps/status", { models: this.state.models || {}, loras: this.state.loras || this.models?.defaultLoras || [], speed: this.state.speed || "" }); }
     catch (e) { this.deps = { items: [], jobs: {}, error: String(e) }; }
     const running = Object.values(this.deps.jobs || {}).some((j) => j.state === "running");
     clearTimeout(this.depsTimer);

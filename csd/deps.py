@@ -62,10 +62,11 @@ DEPS: list[dict[str, Any]] = [
      "name": "ComfyUI-GGUF", "repo": "https://github.com/city96/ComfyUI-GGUF", "classes": [M.GGUF_LOADER],
      "use": "Only if you pick a GGUF base model in Settings (for small graphics cards)."},
     # ---------------------------------------------------------------- base models
-    {"id": "unet_uc", "kind": "model", "need": "required", "how": "hf", "folder": "diffusion_models",
+    # need_tiers (user 2026-12-10): required only when the node is set to one of these speeds, optional otherwise
+    {"id": "unet_uc", "kind": "model", "need": "required", "need_tiers": ["2", "25"], "how": "hf", "folder": "diffusion_models",
      "name": "Qwen Image 2.1 Uncensored BF16", "hf": "dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor",
      "files": [(S.MODEL_SLOTS["uc"]["default"], S.MODEL_SLOTS["uc"]["default"])], "size": 14230286176, "slots": ["unet_uc"],
-     "use": "Base model for 2 steps and 25 steps."},
+     "use": "Base model for 2 steps and 25 steps (needed only when one of those speeds is picked)."},
     {"id": "unet_turbo", "kind": "model", "need": "required", "how": "hf", "folder": "diffusion_models",
      "name": "Qwen Image 2.1 Turbo BF16", "hf": "Comfy-Org/Qwen-Image-2.1",
      "files": [(S.MODEL_SLOTS["turbo"]["default"], "diffusion_models/" + S.MODEL_SLOTS["turbo"]["default"])],
@@ -212,13 +213,21 @@ def installed(d: dict, models: dict[str, str] | None = None, loras: list[dict] |
     return state(d, models, loras) != "missing"
 
 
-def status(models: dict[str, str] | None = None, loras: list[dict] | None = None) -> list[dict[str, Any]]:
-    """The Setup page's rows, for the slots of the node the page is opened from (models / loras of its Settings)."""
+def need(d: dict, speed: str | None = None) -> str:
+    """required / optional for the node's speed: a row with need_tiers is required only at those speeds."""
+    if d.get("need_tiers") and speed is not None:
+        return "required" if speed in d["need_tiers"] else "optional"
+    return d["need"]
+
+
+def status(models: dict[str, str] | None = None, loras: list[dict] | None = None,
+           speed: str | None = None) -> list[dict[str, Any]]:
+    """The Setup page's rows, for the slots of the node the page is opened from (models / loras / speed)."""
     loras = S.default_loras() if loras is None else loras
     out = []
     for d in DEPS:
         st = state(d, models, loras)
-        row = {"id": d["id"], "kind": d["kind"], "need": d["need"], "how": d["how"], "name": d["name"],
+        row = {"id": d["id"], "kind": d["kind"], "need": need(d, speed), "how": d["how"], "name": d["name"],
                "use": d["use"], "files": [f for f, _ in d.get("files", [])], "size": d.get("size"),
                "folder": d.get("folder") or ", ".join(d.get("folders") or []), "page": page_url(d),
                "repo": d.get("repo"), "cnr": d.get("cnr"), "installed": st != "missing", "state": st,

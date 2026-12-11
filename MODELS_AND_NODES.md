@@ -26,7 +26,7 @@ Tested on Windows and Linux with NVIDIA graphics cards. macOS is not tested.
 
 | File | Need | Folder | Size | Download | What it is for |
 |---|---|---|---|---|---|
-| `qwen-image-2.1-UC-BF16_bf16.safetensors` | required | `diffusion_models` | 14.2 GB | [dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor](https://huggingface.co/dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor/blob/main/qwen-image-2.1-UC-BF16_bf16.safetensors) | Base model for 2 steps and 25 steps. |
+| `qwen-image-2.1-UC-BF16_bf16.safetensors` | required | `diffusion_models` | 14.2 GB | [dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor](https://huggingface.co/dh123456789123/Qwen-Image-2.1-Uncensored-BF16-SafeTensor/blob/main/qwen-image-2.1-UC-BF16_bf16.safetensors) | Base model for 2 steps and 25 steps (needed only when one of those speeds is picked). |
 | `qwen_image_2.1_turbo_bf16.safetensors` | required | `diffusion_models` | 14.2 GB | [Comfy-Org/Qwen-Image-2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1/blob/main/diffusion_models/qwen_image_2.1_turbo_bf16.safetensors) | Base model for 8 steps (the default speed). |
 | `qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors` | required | `text_encoders` | 11.0 GB | [craftingmod/Qwen3-VL-8B-Heretic-INT8](https://huggingface.co/craftingmod/Qwen3-VL-8B-Heretic-INT8/blob/main/qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors) | Text encoder. The official qwen3vl_8b_int8_convrot.safetensors (Comfy-Org/Qwen-Image-2.1) also works. |
 | `qwen_image_2.1_vae_bf16.safetensors` | required | `vae` | 676 MB | [Comfy-Org/Qwen-Image-2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1/blob/main/vae/qwen_image_2.1_vae_bf16.safetensors) | VAE. |

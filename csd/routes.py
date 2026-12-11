@@ -69,7 +69,8 @@ def register_routes():
         if isinstance(body.get("loras"), list):
             spec, _ = S.parse_payload(json.dumps({"loras": body["loras"]}))
             loras = spec.loras
-        rows = await asyncio.get_running_loop().run_in_executor(None, D.status, models, loras)
+        speed = str(body["speed"]) if str(body.get("speed", "")) in S.SPEEDS else S.DEFAULT_SPEED
+        rows = await asyncio.get_running_loop().run_in_executor(None, D.status, models, loras, speed)
         return web.json_response({"items": rows, "jobs": DL.progress(), "recommended": D.recommended()})
 
     @routes.post(f"{ROUTE}/deps/download")

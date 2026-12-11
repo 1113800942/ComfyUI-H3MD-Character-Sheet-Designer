@@ -95,6 +95,13 @@ L2[1]["on"] = False
 L3 = [l for l in S.default_loras() if l["dep"] != "lora_lowres"]
 check(D.state(D.by_id("lora_lowres"), {}, L2) == "off" and D.state(D.by_id("lora_lowres"), {}, L3) == "off", "LoRA off/removed = off")
 
+# 5b. the UC base model is required only at 2 / 25 steps (user 2026-12-10)
+uc = D.by_id("unet_uc")
+check(D.need(uc, "8") == "optional" and D.need(uc, "2") == "required" and D.need(uc, "25") == "required",
+      "UC base model: required at 2 / 25 steps only")
+rows8 = {r["id"]: r for r in D.status({}, S.default_loras(), "8")}
+check(rows8["unet_uc"]["need"] == "optional" and rows8["unet_turbo"]["need"] == "required", "8 steps: UC optional, Turbo required")
+
 # 6. old saves: the body swap row is still known (dep/role filled in once, from the name it was saved with)
 sp, _ = S.parse_payload(json.dumps({"loras": [{"file": "Qwen_2.1 bfs_body_swap_v1.0.safetensors", "cells": "pose"}]}))
 check(sp.loras[0].get("role") == "swap", "a body swap row saved before 0.17 keeps its role")
